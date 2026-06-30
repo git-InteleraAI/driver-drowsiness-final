@@ -7,10 +7,11 @@ import {
   ScrollView,
   Platform,
   Vibration,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AlertTriangle, MapPin, Compass, ShieldCheck, LogOut, RefreshCw, Radio } from 'lucide-react-native';
+import { AlertTriangle, MapPin, Compass, ShieldCheck, LogOut, RefreshCw, Radio, Clock, Activity } from 'lucide-react-native';
 import { tripsApi, PassengerDashboardResponse } from '../services/api';
 import { Theme } from '../constants/theme';
 
@@ -32,6 +33,7 @@ export default function DashboardScreen({ route, navigation }: { route: any; nav
     location_name: 'Checking position...',
     map_supported: false,
     last_updated: new Date().toISOString(),
+    passenger_name: passengerName || 'Passenger',
   });
 
   const [staleConnection, setStaleConnection] = useState(false);
@@ -155,13 +157,24 @@ export default function DashboardScreen({ route, navigation }: { route: any; nav
       {/* Top Header */}
       <View style={styles.header}>
         <View style={styles.headerTitleGroup}>
-          <Text style={styles.brandTitle}>DRIVKO</Text>
-          <Text style={styles.brandSubtitle}>Passenger Safety Portal</Text>
+          <Image
+            source={require('../../images/drivko_logo-nobg.png')}
+            style={{ width: 110, height: 42 }}
+            resizeMode="contain"
+          />
         </View>
-        <TouchableOpacity style={styles.exitBtn} onPress={handleExitTrip}>
-          <LogOut size={16} color={Theme.colors.error} />
-          <Text style={styles.exitBtnText}>Exit Trip</Text>
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <TouchableOpacity style={styles.headerIconBtn} onPress={() => navigation.navigate('History')}>
+            <Clock size={16} color={Theme.colors.brandGray} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.headerIconBtn} onPress={() => navigation.navigate('Reports')}>
+            <Activity size={16} color={Theme.colors.brandGray} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.exitBtn} onPress={handleExitTrip}>
+            <LogOut size={16} color={Theme.colors.error} />
+            <Text style={styles.exitBtnText}>Exit Trip</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -180,7 +193,7 @@ export default function DashboardScreen({ route, navigation }: { route: any; nav
           <View style={styles.alertDetailContainer}>
             <Text style={styles.alertDetailLabel}>Latest Safety Feed:</Text>
             <Text style={styles.alertDetailText}>
-              {staleConnection 
+              {staleConnection
                 ? 'Searching for safety monitor signal. Live status will resume automatically once the system is online.'
                 : dashboard.latest_alert}
             </Text>
@@ -190,6 +203,15 @@ export default function DashboardScreen({ route, navigation }: { route: any; nav
         {/* Trip Meta Information */}
         <Text style={styles.sectionTitle}>Trip Details</Text>
         <View style={styles.infoCard}>
+          {dashboard.passenger_name ? (
+            <>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Passenger Name</Text>
+                <Text style={styles.infoValueText}>{dashboard.passenger_name}</Text>
+              </View>
+              <View style={styles.infoSeparator} />
+            </>
+          ) : null}
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Route</Text>
             <Text style={styles.infoValueText}>{dashboard.route_name}</Text>
@@ -303,6 +325,15 @@ const styles = StyleSheet.create({
     color: Theme.colors.error,
     fontWeight: 'bold',
     marginLeft: 6,
+  },
+  headerIconBtn: {
+    padding: 7,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(100, 116, 139, 0.15)',
+    backgroundColor: Theme.colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   scrollContent: {
     padding: 20,

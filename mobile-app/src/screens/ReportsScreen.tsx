@@ -8,6 +8,8 @@ import {
   ActivityIndicator,
   Platform,
   Dimensions,
+  Alert,
+  Modal,
 } from 'react-native';
 import {
   ChevronLeft,
@@ -18,8 +20,10 @@ import {
   Activity,
   Award,
   AlertTriangle,
+  AlertOctagon,
 } from 'lucide-react-native';
 import { sessionsApi, DriverReportResponse } from '../services/api';
+import { Theme } from '../constants/theme';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 
@@ -29,6 +33,12 @@ export default function ReportsScreen({ navigation }: { navigation: any }) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [filterDays, setFilterDays] = useState<number | undefined>(30); // Default: 30 Days
+
+  // Custom safety popup states
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalTitle, setModalTitle] = useState('');
+  const [modalMessage, setModalMessage] = useState('');
+  const [modalColor, setModalColor] = useState('');
 
   const fetchReports = async (days?: number) => {
     setError('');
@@ -66,6 +76,45 @@ export default function ReportsScreen({ navigation }: { navigation: any }) {
     return parts.join(' ');
   };
 
+  const getFrequencyText = (rate?: number) => {
+    if (!rate || rate <= 0) return 'No alerts';
+    const minutes = 60 / rate;
+    if (minutes >= 60) {
+      const hours = minutes / 60;
+      const formattedHours = hours % 1 === 0 ? hours.toFixed(0) : hours.toFixed(1);
+      return `Every ${formattedHours} hrs`;
+    } else {
+      const formattedMins = minutes % 1 === 0 ? minutes.toFixed(0) : minutes.toFixed(1);
+      return `Every ${formattedMins} mins`;
+    }
+  };
+
+  const showSafetyExplanation = (status: string) => {
+    let title = '';
+    let msg = '';
+    let color = '#22c55e';
+    if (status === 'Safe Ride') {
+      title = 'Safe Ride';
+      msg = 'The driver was active and alert. Very few or no sleepy events were detected.';
+      color = '#22c55e';
+    } else if (status === 'Caution Ride') {
+      title = 'Caution Ride';
+      msg = 'The driver showed signs of sleepiness. We suggest the driver takes a short break to rest.';
+      color = '#f59e0b';
+    } else if (status === 'Unsafe Ride') {
+      title = 'Unsafe Ride';
+      msg = 'The driver closed their eyes or fell asleep repeatedly. It is highly recommended that the driver stops to rest immediately.';
+      color = '#ef4444';
+    }
+
+    if (title && msg) {
+      setModalTitle(title);
+      setModalMessage(msg);
+      setModalColor(color);
+      setModalVisible(true);
+    }
+  };
+
   const formatSessionTimeRange = (startedAt: string, endedAt?: string) => {
     const startDate = new Date(startedAt);
     const dateStr = startDate.toLocaleDateString();
@@ -85,11 +134,11 @@ export default function ReportsScreen({ navigation }: { navigation: any }) {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ChevronLeft size={20} color="#f8fafc" />
+          <ChevronLeft size={20} color={Theme.colors.brandDarkBlue} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Reports & Analytics</Text>
         <TouchableOpacity style={styles.refreshBtn} onPress={handleRefresh} disabled={refreshing}>
-          <RefreshCw size={18} color="#c4874a" />
+          <RefreshCw size={18} color={Theme.colors.brandEmerald} />
         </TouchableOpacity>
       </View>
 
@@ -140,270 +189,146 @@ export default function ReportsScreen({ navigation }: { navigation: any }) {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
-          {/* Driver Summary Title */}
-          <Text style={styles.sectionTitle}>DRIVER SUMMARY</Text>
-
-          {/* Grid Stats */}
-          <View style={styles.gridContainer}>
-            {/* Trips */}
-            <View style={styles.gridCard}>
-              <View style={styles.cardHeaderRow}>
-                <Car size={16} color="#c4874a" />
-                <Text style={styles.gridCardTitle}>Total Trips</Text>
-              </View>
-              <Text style={styles.gridCardValue}>{reportData.summary.total_trips}</Text>
-              <Text style={styles.gridCardSubtitle}>Sessions logged</Text>
-            </View>
-
-            {/* Time */}
-            <View style={styles.gridCard}>
-              <View style={styles.cardHeaderRow}>
-                <Clock size={16} color="#3b82f6" />
-                <Text style={styles.gridCardTitle}>Driving Time</Text>
-              </View>
-              <Text style={styles.gridCardValue}>
-                {reportData.summary.total_driving_hours.toFixed(1)}h
-              </Text>
-              <Text style={styles.gridCardSubtitle}>Cumulative hours</Text>
-            </View>
-
-            {/* Avg Score */}
-            <View style={styles.gridCard}>
-              <View style={styles.cardHeaderRow}>
-                <Shield size={16} color="#22c55e" />
-                <Text style={styles.gridCardTitle}>Avg Score</Text>
-              </View>
-              <Text style={styles.gridCardValue}>
-                {reportData.summary.average_safety_score.toFixed(0)}
-              </Text>
-              <Text style={styles.gridCardSubtitle}>Out of 100 base</Text>
-            </View>
-
-            {/* Avg Rate */}
-            <View style={styles.gridCard}>
-              <View style={styles.cardHeaderRow}>
-                <Activity size={16} color="#a855f7" />
-                <Text style={styles.gridCardTitle}>Avg Alert Rate</Text>
-              </View>
-              <Text style={styles.gridCardValue}>
-                {reportData.summary.average_alert_rate.toFixed(1)}/h
-              </Text>
-              <Text style={styles.gridCardSubtitle}>Alerts per hour</Text>
-            </View>
-
-            {/* Best/Worst Scores */}
-            <View style={[styles.gridCard, { width: '100%' }]}>
-              <View style={styles.cardHeaderRow}>
-                <Award size={16} color="#eab308" />
-                <Text style={styles.gridCardTitle}>Safety Score Range</Text>
-              </View>
-              <View style={styles.scoreRangeRow}>
-                <View style={styles.scoreRangeItem}>
-                  <Text style={styles.scoreRangeLabel}>BEST TRIP</Text>
-                  <Text style={[styles.scoreRangeVal, { color: '#22c55e' }]}>
-                    {reportData.summary.best_safety_score}
-                  </Text>
-                </View>
-                <View style={styles.divider} />
-                <View style={styles.scoreRangeItem}>
-                  <Text style={styles.scoreRangeLabel}>WORST TRIP</Text>
-                  <Text style={[styles.scoreRangeVal, { color: '#ef4444' }]}>
-                    {reportData.summary.worst_safety_score}
-                  </Text>
-                </View>
-                <View style={styles.divider} />
-                <View style={styles.scoreRangeItem}>
-                  <Text style={styles.scoreRangeLabel}>AVG DURATION</Text>
-                  <Text style={styles.scoreRangeVal}>
-                    {reportData.summary.average_trip_duration_minutes.toFixed(1)}m
-                  </Text>
-                </View>
-              </View>
-            </View>
-          </View>
-
-          {/* Grade Distribution */}
-          <Text style={styles.sectionTitle}>GRADE DISTRIBUTION</Text>
-          <View style={styles.distributionCard}>
-            {/* Excellent */}
-            <View style={styles.distributionRow}>
-              <Text style={[styles.distLabel, { color: '#22c55e' }]}>{"Excellent (\u226590)"}</Text>
-              <View style={styles.barContainer}>
-                <View
-                  style={[
-                    styles.barFill,
-                    {
-                      backgroundColor: '#22c55e',
-                      width: `${
-                        (reportData.summary.grade_distribution.excellent /
-                          reportData.summary.total_trips) *
-                        100
-                      }%`,
-                    },
-                  ]}
-                />
-              </View>
-              <Text style={styles.distCount}>{reportData.summary.grade_distribution.excellent}</Text>
-            </View>
-
-            {/* Good */}
-            <View style={styles.distributionRow}>
-              <Text style={[styles.distLabel, { color: '#eab308' }]}>Good (75-89)</Text>
-              <View style={styles.barContainer}>
-                <View
-                  style={[
-                    styles.barFill,
-                    {
-                      backgroundColor: '#eab308',
-                      width: `${
-                        (reportData.summary.grade_distribution.good /
-                          reportData.summary.total_trips) *
-                        100
-                      }%`,
-                    },
-                  ]}
-                />
-              </View>
-              <Text style={styles.distCount}>{reportData.summary.grade_distribution.good}</Text>
-            </View>
-
-            {/* Needs Attention */}
-            <View style={styles.distributionRow}>
-              <Text style={[styles.distLabel, { color: '#f97316' }]}>Needs Attention (60-74)</Text>
-              <View style={styles.barContainer}>
-                <View
-                  style={[
-                    styles.barFill,
-                    {
-                      backgroundColor: '#f97316',
-                      width: `${
-                        (reportData.summary.grade_distribution.needs_attention /
-                          reportData.summary.total_trips) *
-                        100
-                      }%`,
-                    },
-                  ]}
-                />
-              </View>
-              <Text style={styles.distCount}>
-                {reportData.summary.grade_distribution.needs_attention}
-              </Text>
-            </View>
-
-            {/* High Risk */}
-            <View style={styles.distributionRow}>
-              <Text style={[styles.distLabel, { color: '#ef4444' }]}>{"High Risk (<60)"}</Text>
-              <View style={styles.barContainer}>
-                <View
-                  style={[
-                    styles.barFill,
-                    {
-                      backgroundColor: '#ef4444',
-                      width: `${
-                        (reportData.summary.grade_distribution.high_risk /
-                          reportData.summary.total_trips) *
-                        100
-                      }%`,
-                    },
-                  ]}
-                />
-              </View>
-              <Text style={styles.distCount}>{reportData.summary.grade_distribution.high_risk}</Text>
-            </View>
-
-            {/* Warning vs High Risks Breakdown */}
-            <View style={styles.breakdownContainer}>
-              <View style={styles.breakdownItem}>
-                <AlertTriangle size={14} color="#eab308" />
-                <Text style={styles.breakdownLabel}>Total Warnings:</Text>
-                <Text style={styles.breakdownVal}>{reportData.summary.total_warnings}</Text>
-              </View>
-              <View style={styles.breakdownItem}>
-                <AlertTriangle size={14} color="#ef4444" />
-                <Text style={styles.breakdownLabel}>Total High Risks:</Text>
-                <Text style={styles.breakdownVal}>{reportData.summary.total_high_risks}</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Session Timeline Reports */}
-          <Text style={styles.sectionTitle}>SESSION HISTORIES</Text>
+          <Text style={styles.sectionTitle}>INDIVIDUAL TRIP REPORTS</Text>
           {reportData.sessions.map((item) => {
-            const hasAlerts = item.total_alerts > 0;
-            const alertColor = hasAlerts ? '#ef4444' : '#22c55e';
-            const rateColor = '#3b82f6';
-            const scoreColor =
-              item.safety_score >= 90
-                ? '#22c55e'
-                : item.safety_score >= 75
-                ? '#eab308'
-                : item.safety_score >= 60
-                ? '#f97316'
-                : '#ef4444';
+            const wCount = item.warning_count || 0;
+            const hCount = item.high_risk_count || 0;
+            const totalAlerts = wCount + hCount;
+            const rate = item.alert_rate || 0;
+
+            const wPercentage = totalAlerts > 0 ? (wCount / totalAlerts) * 100 : 0;
+            const hPercentage = totalAlerts > 0 ? (hCount / totalAlerts) * 100 : 0;
+
+            // Calculate duration in hours
+            const durationHours = item.duration_seconds / 3600.0;
+            const sleepRate = durationHours > 0 ? hCount / durationHours : 0;
+
+            let safetyStatus = 'Safe Ride';
+            let safetyColor = '#22c55e'; // Green
+
+            // For extremely short trips under 5 minutes, use absolute values
+            if (item.duration_seconds < 300) {
+              if (hCount >= 2 || (wCount + hCount) >= 5) {
+                safetyStatus = 'Unsafe Ride';
+                safetyColor = '#ef4444';
+              } else if (hCount > 0 || (wCount + hCount) > 1) {
+                safetyStatus = 'Caution Ride';
+                safetyColor = '#f59e0b';
+              }
+            } else {
+              if (sleepRate > 0.5 || rate > 3.0) {
+                safetyStatus = 'Unsafe Ride';
+                safetyColor = '#ef4444';
+              } else if (sleepRate > 0.1 || rate > 1.0) {
+                safetyStatus = 'Caution Ride';
+                safetyColor = '#f59e0b';
+              }
+            }
+
+            // Duration format showing hours and minutes cleanly without seconds
+            const durationHrs = Math.floor(item.duration_seconds / 3600);
+            const durationMins = Math.floor((item.duration_seconds % 3600) / 60);
+            const formattedDuration = durationHrs > 0 
+              ? `${durationHrs}h ${durationMins}m` 
+              : `${durationMins}m`;
+
+            // Friendly frequency sentence
+            let frequencySentence = 'No drowsiness alerts detected on this ride.';
+            if (rate > 0) {
+              const spacing = getFrequencyText(rate).toLowerCase().replace('every ', '');
+              frequencySentence = `Driver triggered an alert every ${spacing} on average.`;
+            }
 
             return (
               <View key={item.id} style={styles.sessionCard}>
                 <View style={styles.sessionCardHeader}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Car size={14} color="#c4874a" />
-                    <Text style={styles.sessionVehicleId}>{item.vehicle_id}</Text>
+                  <View style={{ flex: 1, paddingRight: 8 }}>
+                    <Text style={styles.routeTitle}>{item.route_name || 'Route Details'}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+                      <Car size={12} color="#c4874a" />
+                      <Text style={styles.sessionVehicleId}>{item.vehicle_id}</Text>
+                    </View>
                   </View>
-                  <View
-                    style={[
-                      styles.statusPill,
-                      item.ended_at ? styles.statusCompleted : styles.statusActive,
-                    ]}
-                  >
-                    <Text
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <TouchableOpacity
+                      onPress={() => showSafetyExplanation(safetyStatus)}
+                      style={[styles.statusPill, { backgroundColor: safetyColor + '15', borderColor: safetyColor + '30' }]}
+                    >
+                      <Text style={[styles.sessionStatusText, { color: safetyColor }]}>
+                        {safetyStatus}
+                      </Text>
+                    </TouchableOpacity>
+                    <View
                       style={[
-                        styles.sessionStatusText,
-                        { color: item.ended_at ? '#94a3b8' : '#22c55e' },
+                        styles.statusPill,
+                        item.ended_at ? styles.statusCompleted : styles.statusActive,
                       ]}
                     >
-                      {item.ended_at ? 'Completed' : 'Active'}
-                    </Text>
+                      <Text
+                        style={[
+                          styles.sessionStatusText,
+                          { color: item.ended_at ? '#94a3b8' : '#22c55e' },
+                        ]}
+                      >
+                        {item.ended_at ? 'Completed' : 'Active'}
+                      </Text>
+                    </View>
                   </View>
                 </View>
 
                 <Text style={styles.sessionTime}>
-                  {formatSessionTimeRange(item.started_at, item.ended_at)} ({formatDuration(item.duration_seconds)})
+                  {formatSessionTimeRange(item.started_at, item.ended_at)}
                 </Text>
 
-                <View style={styles.sessionMetricsRow}>
-                  {/* Score */}
-                  <View
-                    style={[
-                      styles.badge,
-                      { backgroundColor: scoreColor + '10', borderColor: scoreColor + '30' },
-                    ]}
-                  >
-                    <Text style={[styles.badgeText, { color: scoreColor }]}>
-                      Score: {item.safety_score} ({item.safety_grade})
-                    </Text>
-                  </View>
+                {/* Visual Severity Breakdown Bar */}
+                <View style={styles.severityMeterContainer}>
+                  {totalAlerts === 0 ? (
+                    <View style={[styles.meterSegment, { backgroundColor: '#22c55e', width: '100%' }]} />
+                  ) : (
+                    <>
+                      {wPercentage > 0 && (
+                        <View style={[styles.meterSegment, { backgroundColor: '#f59e0b', width: `${wPercentage}%` }]} />
+                      )}
+                      {hPercentage > 0 && (
+                        <View style={[styles.meterSegment, { backgroundColor: '#ef4444', width: `${hPercentage}%` }]} />
+                      )}
+                    </>
+                  )}
+                </View>
+                
+                <View style={styles.meterLegendRow}>
+                  {totalAlerts === 0 ? (
+                    <Text style={styles.legendText}>🟢 100% Safe (No warnings)</Text>
+                  ) : (
+                    <>
+                      {wPercentage > 0 && (
+                        <Text style={styles.legendText}>🟡 {wPercentage.toFixed(0)}% Minor Warnings</Text>
+                      )}
+                      {hPercentage > 0 && (
+                        <Text style={styles.legendText}>🔴 {hPercentage.toFixed(0)}% Critical Alerts</Text>
+                      )}
+                    </>
+                  )}
+                </View>
 
-                  {/* Rate */}
-                  <View
-                    style={[
-                      styles.badge,
-                      { backgroundColor: rateColor + '10', borderColor: rateColor + '30' },
-                    ]}
-                  >
-                    <Text style={[styles.badgeText, { color: rateColor }]}>
-                      Rate: {item.alert_rate.toFixed(1)}/h
-                    </Text>
-                  </View>
+                {/* Friendly frequency helper sentence */}
+                <Text style={styles.frequencySentenceText}>{frequencySentence}</Text>
 
-                  {/* Alerts */}
-                  <View
-                    style={[
-                      styles.badge,
-                      { backgroundColor: alertColor + '10', borderColor: alertColor + '30' },
-                    ]}
-                  >
-                    <Text style={[styles.badgeText, { color: alertColor }]}>
-                      Alerts: {item.total_alerts} (W: {item.warning_count}, H: {item.high_risk_count})
-                    </Text>
+                {/* Telemetry Grid (3 spacious columns) */}
+                <View style={styles.tripGrid}>
+                  <View style={styles.gridItem}>
+                    <Text style={styles.gridLabel}>Duration</Text>
+                    <Text style={styles.gridValue}>{formattedDuration}</Text>
+                  </View>
+                  <View style={styles.gridDivider} />
+                  <View style={styles.gridItem}>
+                    <Text style={styles.gridLabel}>Warnings</Text>
+                    <Text style={styles.gridValue}>{wCount}</Text>
+                  </View>
+                  <View style={styles.gridDivider} />
+                  <View style={styles.gridItem}>
+                    <Text style={styles.gridLabel}>Sleep Alerts</Text>
+                    <Text style={styles.gridValue}>{hCount}</Text>
                   </View>
                 </View>
               </View>
@@ -411,6 +336,35 @@ export default function ReportsScreen({ navigation }: { navigation: any }) {
           })}
         </ScrollView>
       )}
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalContainer}>
+            <View style={[styles.modalIconContainer, { backgroundColor: modalColor + '15' }]}>
+              {modalTitle === 'Safe Ride' ? (
+                <Shield size={32} color="#22c55e" />
+              ) : modalTitle === 'Caution Ride' ? (
+                <AlertTriangle size={32} color="#f59e0b" />
+              ) : (
+                <AlertOctagon size={32} color="#ef4444" />
+              )}
+            </View>
+            <Text style={[styles.modalTitleText, { color: modalColor }]}>{modalTitle}</Text>
+            <Text style={styles.modalMessageText}>{modalMessage}</Text>
+            <TouchableOpacity
+              style={[styles.modalCloseBtn, { backgroundColor: modalColor }]}
+              onPress={() => setModalVisible(false)}
+            >
+              <Text style={styles.modalCloseText}>Got It</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -418,7 +372,7 @@ export default function ReportsScreen({ navigation }: { navigation: any }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0f0e0d',
+    backgroundColor: Theme.colors.background,
     paddingTop: Platform.OS === 'ios' ? 44 : 20,
   },
   header: {
@@ -428,7 +382,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderColor: '#1e1c1a',
+    borderColor: Theme.colors.border,
+    backgroundColor: Theme.colors.card,
   },
   backBtn: {
     padding: 6,
@@ -436,7 +391,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#f8fafc',
+    color: Theme.colors.brandDarkBlue,
   },
   refreshBtn: {
     padding: 6,
@@ -445,9 +400,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     paddingVertical: 10,
-    backgroundColor: '#161513',
+    backgroundColor: Theme.colors.card,
     borderBottomWidth: 1,
-    borderColor: '#2e2c29',
+    borderColor: Theme.colors.border,
   },
   filterTab: {
     paddingHorizontal: 16,
@@ -455,17 +410,17 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   filterTabActive: {
-    backgroundColor: '#c4874a15',
+    backgroundColor: Theme.colors.brandEmerald + '15',
     borderWidth: 1,
-    borderColor: '#c4874a40',
+    borderColor: Theme.colors.brandEmerald + '30',
   },
   filterTabText: {
-    color: '#64748b',
+    color: Theme.colors.brandGray,
     fontSize: 12,
     fontWeight: '600',
   },
   filterTabTextActive: {
-    color: '#c4874a',
+    color: Theme.colors.brandEmerald,
   },
   loaderView: {
     flex: 1,
@@ -473,7 +428,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loaderText: {
-    color: '#64748b',
+    color: Theme.colors.brandGray,
     fontSize: 10,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     marginTop: 12,
@@ -486,13 +441,13 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   errorText: {
-    color: '#ef4444',
+    color: Theme.colors.error,
     fontSize: 14,
     textAlign: 'center',
     marginBottom: 16,
   },
   retryBtn: {
-    backgroundColor: '#c4874a',
+    backgroundColor: Theme.colors.brandEmerald,
     borderRadius: 6,
     paddingHorizontal: 20,
     paddingVertical: 10,
@@ -510,7 +465,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyText: {
-    color: '#64748b',
+    color: Theme.colors.brandGray,
     fontSize: 14,
     marginTop: 12,
   },
@@ -520,7 +475,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 11,
     fontWeight: 'bold',
-    color: '#64748b',
+    color: Theme.colors.brandGray,
     letterSpacing: 1,
     marginBottom: 10,
     marginTop: 14,
@@ -532,11 +487,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   gridCard: {
-    backgroundColor: '#161513',
+    backgroundColor: Theme.colors.card,
     width: (WINDOW_WIDTH - 38) / 2,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#2e2c29',
+    borderColor: Theme.colors.border,
     padding: 12,
     marginBottom: 10,
   },
@@ -547,19 +502,19 @@ const styles = StyleSheet.create({
   },
   gridCardTitle: {
     fontSize: 10,
-    color: '#64748b',
+    color: Theme.colors.brandGray,
     fontWeight: 'bold',
     marginLeft: 6,
   },
   gridCardValue: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#f8fafc',
+    color: Theme.colors.brandDarkBlue,
     marginVertical: 4,
   },
   gridCardSubtitle: {
     fontSize: 9,
-    color: '#475569',
+    color: Theme.colors.brandGray,
   },
   scoreRangeRow: {
     flexDirection: 'row',
@@ -573,25 +528,25 @@ const styles = StyleSheet.create({
   },
   scoreRangeLabel: {
     fontSize: 8,
-    color: '#64748b',
+    color: Theme.colors.brandGray,
     fontWeight: 'bold',
     marginBottom: 2,
   },
   scoreRangeVal: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#f8fafc',
+    color: Theme.colors.brandDarkBlue,
   },
   divider: {
     width: 1,
     height: 24,
-    backgroundColor: '#2e2c29',
+    backgroundColor: Theme.colors.border,
   },
   distributionCard: {
-    backgroundColor: '#161513',
+    backgroundColor: Theme.colors.card,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#2e2c29',
+    borderColor: Theme.colors.border,
     padding: 14,
     marginBottom: 16,
   },
@@ -603,12 +558,13 @@ const styles = StyleSheet.create({
   distLabel: {
     fontSize: 9,
     fontWeight: '600',
+    color: Theme.colors.brandDarkBlue,
     width: '32%',
   },
   barContainer: {
     flex: 1,
     height: 8,
-    backgroundColor: '#0f0e0d',
+    backgroundColor: Theme.colors.background,
     borderRadius: 4,
     marginHorizontal: 10,
     overflow: 'hidden',
@@ -620,7 +576,7 @@ const styles = StyleSheet.create({
   distCount: {
     fontSize: 10,
     fontWeight: 'bold',
-    color: '#f8fafc',
+    color: Theme.colors.brandDarkBlue,
     textAlign: 'right',
     width: 20,
   },
@@ -628,7 +584,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     borderTopWidth: 1,
-    borderColor: '#2e2c29',
+    borderColor: Theme.colors.border,
     marginTop: 12,
     paddingTop: 10,
   },
@@ -637,21 +593,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   breakdownLabel: {
-    color: '#64748b',
+    color: Theme.colors.brandGray,
     fontSize: 10,
     marginLeft: 6,
   },
   breakdownVal: {
-    color: '#f8fafc',
+    color: Theme.colors.brandDarkBlue,
     fontSize: 10,
     fontWeight: 'bold',
     marginLeft: 4,
   },
   sessionCard: {
-    backgroundColor: '#161513',
+    backgroundColor: Theme.colors.card,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#2e2c29',
+    borderColor: Theme.colors.border,
     padding: 12,
     marginBottom: 10,
   },
@@ -661,10 +617,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 4,
   },
-  sessionVehicleId: {
-    color: '#f8fafc',
-    fontSize: 12,
+  routeTitle: {
+    color: Theme.colors.brandDarkBlue,
+    fontSize: 14,
     fontWeight: 'bold',
+  },
+  sessionVehicleId: {
+    color: Theme.colors.brandGray,
+    fontSize: 11,
+    fontWeight: '500',
     marginLeft: 6,
   },
   statusPill: {
@@ -682,12 +643,12 @@ const styles = StyleSheet.create({
     borderColor: '#22c55e30',
   },
   sessionStatusText: {
-    fontSize: 8,
+    fontSize: 11,
     fontWeight: 'bold',
   },
   sessionTime: {
-    color: '#64748b',
-    fontSize: 10,
+    color: Theme.colors.brandGray,
+    fontSize: 12,
     marginVertical: 4,
   },
   sessionMetricsRow: {
@@ -698,9 +659,9 @@ const styles = StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0f0e0d',
+    backgroundColor: Theme.colors.background,
     borderWidth: 1,
-    borderColor: '#2e2c29',
+    borderColor: Theme.colors.border,
     paddingHorizontal: 6,
     paddingVertical: 3,
     borderRadius: 4,
@@ -708,7 +669,141 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   badgeText: {
-    fontSize: 9,
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
+  meterLabel: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: Theme.colors.brandGray,
+    marginTop: 10,
+    marginBottom: 5,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  severityMeterContainer: {
+    height: 8,
+    flexDirection: 'row',
+    backgroundColor: '#e5e7eb',
+    borderRadius: 4,
+    overflow: 'hidden',
+    marginBottom: 6,
+  },
+  meterSegment: {
+    height: '100%',
+  },
+  meterLegendRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 10,
+  },
+  legendText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Theme.colors.brandGray,
+  },
+  tripGrid: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Theme.colors.background,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Theme.colors.border,
+    paddingVertical: 10,
+    marginBottom: 12,
+  },
+  gridItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  gridLabel: {
+    fontSize: 10,
+    color: Theme.colors.brandGray,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+    marginBottom: 4,
+  },
+  gridValue: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: Theme.colors.brandDarkBlue,
+  },
+  gridDivider: {
+    width: 1,
+    height: 20,
+    backgroundColor: Theme.colors.border,
+  },
+  safetyStatusContainer: {
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingVertical: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  safetyStatusText: {
+    fontSize: 11,
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
+  },
+  frequencySentenceText: {
+    fontSize: 12,
+    color: Theme.colors.brandGray,
+    marginBottom: 10,
+    fontStyle: 'italic',
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  modalContainer: {
+    backgroundColor: Theme.colors.card,
+    borderRadius: 16,
+    padding: 24,
+    alignItems: 'center',
+    width: '100%',
+    maxWidth: 320,
+    borderWidth: 1,
+    borderColor: Theme.colors.border,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+  },
+  modalIconContainer: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  modalTitleText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 12,
+  },
+  modalMessageText: {
+    fontSize: 14,
+    color: Theme.colors.brandDarkBlue,
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: 24,
+  },
+  modalCloseBtn: {
+    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    width: '100%',
+    alignItems: 'center',
+  },
+  modalCloseText: {
+    color: '#ffffff',
+    fontSize: 14,
     fontWeight: 'bold',
   },
 });

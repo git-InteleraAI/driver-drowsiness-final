@@ -7,15 +7,24 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Platform,
+  Alert,
+  Modal,
 } from 'react-native';
-import { Calendar, Car, AlertOctagon, ChevronLeft, RefreshCw } from 'lucide-react-native';
+import { Calendar, Car, AlertOctagon, ChevronLeft, RefreshCw, Shield, AlertTriangle } from 'lucide-react-native';
 import { sessionsApi, SessionResponse, TelemetryEventResponse } from '../services/api';
+import { Theme } from '../constants/theme';
 
 export default function HistoryScreen({ navigation }: { navigation: any }) {
   const [sessions, setSessions] = useState<SessionResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+
+  // Custom safety popup states
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalTitle, setModalTitle] = useState('');
+  const [modalMessage, setModalMessage] = useState('');
+  const [modalColor, setModalColor] = useState('');
 
   // Session drill-down details state
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
@@ -87,6 +96,45 @@ export default function HistoryScreen({ navigation }: { navigation: any }) {
     return parts.join(' ');
   };
 
+  const getFrequencyText = (rate?: number) => {
+    if (!rate || rate <= 0) return 'No alerts';
+    const minutes = 60 / rate;
+    if (minutes >= 60) {
+      const hours = minutes / 60;
+      const formattedHours = hours % 1 === 0 ? hours.toFixed(0) : hours.toFixed(1);
+      return `1 alert every ${formattedHours} hours`;
+    } else {
+      const formattedMins = minutes % 1 === 0 ? minutes.toFixed(0) : minutes.toFixed(1);
+      return `1 alert every ${formattedMins} mins`;
+    }
+  };
+
+  const showSafetyExplanation = (status: string) => {
+    let title = '';
+    let msg = '';
+    let color = '#22c55e';
+    if (status === 'Safe Ride') {
+      title = 'Safe Ride';
+      msg = 'The driver was active and alert. Very few or no sleepy events were detected.';
+      color = '#22c55e';
+    } else if (status === 'Caution Ride') {
+      title = 'Caution Ride';
+      msg = 'The driver showed signs of sleepiness. We suggest the driver takes a short break to rest.';
+      color = '#f59e0b';
+    } else if (status === 'Unsafe Ride') {
+      title = 'Unsafe Ride';
+      msg = 'The driver closed their eyes or fell asleep repeatedly. It is highly recommended that the driver stops to rest immediately.';
+      color = '#ef4444';
+    }
+
+    if (title && msg) {
+      setModalTitle(title);
+      setModalMessage(msg);
+      setModalColor(color);
+      setModalVisible(true);
+    }
+  };
+
   const formatSessionTime = (startedAt: string, endedAt?: string) => {
     const startDate = new Date(startedAt);
     const dateStr = startDate.toLocaleDateString();
@@ -103,7 +151,7 @@ export default function HistoryScreen({ navigation }: { navigation: any }) {
     }
   };
 
-  const renderSessionItem = ({ item }: { item: SessionResponse }) => {
+  const renderSessionItem = ({ item }: { item: any }) => {
     const isExpanded = selectedSessionId === item.id;
     const hasAlerts = item.total_alerts > 0;
     const alertColor = hasAlerts ? '#ef4444' : '#22c55e';
@@ -113,24 +161,64 @@ export default function HistoryScreen({ navigation }: { navigation: any }) {
          item.safety_score >= 75 ? '#eab308' :
          item.safety_score >= 60 ? '#f97316' : '#ef4444')
       : '#22c55e';
+    const isActive = item.trip_status === 'ACTIVE';
+
+    const wCount = item.warning_count || 0;
+    const hCount = item.high_risk_count || 0;
+    const rate = item.alert_rate || 0;
+
+    // Calculate duration in hours
+    let durationSeconds = 0;
+    if (item.started_at) {
+      const start = new Date(item.started_at).getTime();
+      const end = item.ended_at ? new Date(item.ended_at).getTime() : new Date().getTime();
+      durationSeconds = Math.max(0, Math.floor((end - start) / 1000));
+    }
+    const durationHours = durationSeconds / 3600.0;
+    const sleepRate = durationHours > 0 ? hCount / durationHours : 0;
+
+    let safetyStatus = 'Safe Ride';
+    let safetyColor = '#22c55e'; // Green
+
+    // For extremely short trips under 5 minutes, use absolute values
+    if (durationSeconds < 300) {
+      if (hCount >= 2 || (wCount + hCount) >= 5) {
+        safetyStatus = 'Unsafe Ride';
+        safetyColor = '#ef4444';
+      } else if (hCount > 0 || (wCount + hCount) > 1) {
+        safetyStatus = 'Caution Ride';
+        safetyColor = '#f59e0b';
+      }
+    } else {
+      if (sleepRate > 0.5 || rate > 3.0) {
+        safetyStatus = 'Unsafe Ride';
+        safetyColor = '#ef4444';
+      } else if (sleepRate > 0.1 || rate > 1.0) {
+        safetyStatus = 'Caution Ride';
+        safetyColor = '#f59e0b';
+      }
+    }
     
     return (
       <View style={styles.card}>
         <TouchableOpacity style={styles.cardHeader} onPress={() => handleSelectSession(item.id)}>
           <View style={styles.cardTitleRow}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Car size={16} color="#c4874a" />
-              <Text style={styles.vehicleId}>{item.vehicle_id}</Text>
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <Text style={styles.routeTitle}>{item.route_name || 'Route Details'}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+                <Car size={12} color="#c4874a" />
+                <Text style={styles.vehicleId}>{item.vehicle_id}</Text>
+              </View>
             </View>
             <View style={[
               styles.statusPill,
-              item.ended_at ? styles.statusCompleted : styles.statusActive
+              isActive ? styles.statusActive : styles.statusCompleted
             ]}>
               <Text style={[
                 styles.sessionStatus,
-                { color: item.ended_at ? '#94a3b8' : '#22c55e' }
+                { color: isActive ? '#22c55e' : '#94a3b8' }
               ]}>
-                {item.ended_at ? 'Completed' : 'Active Ride'}
+                {isActive ? 'Active Ride' : 'Completed'}
               </Text>
             </View>
           </View>
@@ -138,33 +226,38 @@ export default function HistoryScreen({ navigation }: { navigation: any }) {
             {formatSessionTime(item.started_at, item.ended_at)}
           </Text>
           <View style={styles.cardBottomRow}>
-            <View style={[styles.badge, { backgroundColor: alertColor + '10', borderColor: alertColor + '30' }]}>
-              <AlertOctagon size={12} color={alertColor} />
-              <Text style={[
-                styles.badgeText,
-                { color: alertColor }
-              ]}>
-                {item.total_alerts} Fatigue Events
+            <View style={[styles.badge, { backgroundColor: '#f3f4f6', borderColor: '#e5e7eb' }]}>
+              <Text style={[styles.badgeText, { color: '#374151' }]}>
+                Drowsiness Warnings: {wCount}
               </Text>
             </View>
-            {item.safety_score !== undefined && (
-              <View style={[styles.badge, { backgroundColor: scoreColor + '10', borderColor: scoreColor + '30' }]}>
-                <Text style={[
-                  styles.badgeText,
-                  { color: scoreColor }
-                ]}>
-                  Score: {item.safety_score} ({item.safety_grade || 'High Risk'})
-                </Text>
-              </View>
-            )}
-            {item.alert_rate !== undefined && item.alert_rate !== null && (
-              <View style={[styles.badge, { backgroundColor: rateColor + '10', borderColor: rateColor + '30' }]}>
-                <Text style={[styles.badgeText, { color: rateColor }]}>
-                  Rate: {item.alert_rate.toFixed(1)}/h
-                </Text>
-              </View>
-            )}
+            <View style={[styles.badge, { backgroundColor: '#f3f4f6', borderColor: '#e5e7eb' }]}>
+              <Text style={[styles.badgeText, { color: '#374151' }]}>
+                Critical Sleep Alerts: {hCount}
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => showSafetyExplanation(safetyStatus)}
+              style={[styles.badge, { backgroundColor: safetyColor + '10', borderColor: safetyColor + '30' }]}
+            >
+              <Text style={[styles.badgeText, { color: safetyColor }]}>
+                Status: {safetyStatus}
+              </Text>
+            </TouchableOpacity>
           </View>
+          
+          {isActive && (
+            <TouchableOpacity 
+              style={styles.accessDashboardBtn}
+              onPress={() => navigation.navigate('Dashboard', {
+                tripId: item.trip_id,
+                vehicleId: item.vehicle_id,
+                routeName: item.route_name
+              })}
+            >
+              <Text style={styles.accessDashboardText}>Access Live Dashboard</Text>
+            </TouchableOpacity>
+          )}
         </TouchableOpacity>
 
         {isExpanded && (
@@ -211,11 +304,11 @@ export default function HistoryScreen({ navigation }: { navigation: any }) {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ChevronLeft size={20} color="#f8fafc" />
+          <ChevronLeft size={20} color={Theme.colors.brandDarkBlue} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Driving Logs</Text>
+        <Text style={styles.headerTitle}>Travel History</Text>
         <TouchableOpacity style={styles.refreshBtn} onPress={handleRefresh} disabled={refreshing}>
-          <RefreshCw size={18} color="#c4874a" />
+          <RefreshCw size={18} color={Theme.colors.brandEmerald} />
         </TouchableOpacity>
       </View>
 
@@ -246,6 +339,35 @@ export default function HistoryScreen({ navigation }: { navigation: any }) {
           onRefresh={handleRefresh}
         />
       )}
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalContainer}>
+            <View style={[styles.modalIconContainer, { backgroundColor: modalColor + '15' }]}>
+              {modalTitle === 'Safe Ride' ? (
+                <Shield size={32} color="#22c55e" />
+              ) : modalTitle === 'Caution Ride' ? (
+                <AlertTriangle size={32} color="#f59e0b" />
+              ) : (
+                <AlertOctagon size={32} color="#ef4444" />
+              )}
+            </View>
+            <Text style={[styles.modalTitleText, { color: modalColor }]}>{modalTitle}</Text>
+            <Text style={styles.modalMessageText}>{modalMessage}</Text>
+            <TouchableOpacity
+              style={[styles.modalCloseBtn, { backgroundColor: modalColor }]}
+              onPress={() => setModalVisible(false)}
+            >
+              <Text style={styles.modalCloseText}>Got It</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -253,7 +375,7 @@ export default function HistoryScreen({ navigation }: { navigation: any }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0f0e0d',
+    backgroundColor: Theme.colors.background,
     paddingTop: Platform.OS === 'ios' ? 44 : 20,
   },
   header: {
@@ -263,7 +385,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderColor: '#1e1c1a',
+    borderColor: Theme.colors.border,
+    backgroundColor: Theme.colors.card,
   },
   backBtn: {
     padding: 6,
@@ -271,7 +394,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#f8fafc',
+    color: Theme.colors.brandDarkBlue,
   },
   refreshBtn: {
     padding: 6,
@@ -280,10 +403,10 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   card: {
-    backgroundColor: '#161513',
+    backgroundColor: Theme.colors.card,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#2e2c29',
+    borderColor: Theme.colors.border,
     marginBottom: 12,
     overflow: 'hidden',
   },
@@ -292,19 +415,40 @@ const styles = StyleSheet.create({
   },
   cardTitleRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     marginBottom: 4,
   },
-  vehicleId: {
-    color: '#f8fafc',
-    fontSize: 14,
+  routeTitle: {
+    color: Theme.colors.brandDarkBlue,
+    fontSize: 15,
     fontWeight: 'bold',
-    marginLeft: 8,
+  },
+  vehicleId: {
+    color: Theme.colors.brandGray,
+    fontSize: 13,
+    fontWeight: '500',
+    marginLeft: 6,
+  },
+  accessDashboardBtn: {
+    backgroundColor: Theme.colors.brandEmerald,
+    borderRadius: 6,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: Theme.colors.brandEmerald + '30',
+  },
+  accessDashboardText: {
+    color: '#ffffff',
+    fontSize: 13,
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
   },
   dateText: {
-    color: '#64748b',
-    fontSize: 12,
+    color: Theme.colors.brandGray,
+    fontSize: 13,
     marginVertical: 4,
   },
   cardBottomRow: {
@@ -316,9 +460,9 @@ const styles = StyleSheet.create({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0f0e0d',
+    backgroundColor: Theme.colors.background,
     borderWidth: 1,
-    borderColor: '#2e2c29',
+    borderColor: Theme.colors.border,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 4,
@@ -326,7 +470,7 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: 'bold',
     marginLeft: 6,
   },
@@ -345,19 +489,19 @@ const styles = StyleSheet.create({
     borderColor: '#22c55e30',
   },
   sessionStatus: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: 'bold',
   },
   eventsContainer: {
-    backgroundColor: '#0f0e0d',
+    backgroundColor: Theme.colors.background,
     borderTopWidth: 1,
-    borderColor: '#2e2c29',
+    borderColor: Theme.colors.border,
     padding: 14,
   },
   eventsTitle: {
     fontSize: 11,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    color: '#64748b',
+    color: Theme.colors.brandGray,
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginBottom: 8,
@@ -367,7 +511,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderColor: '#1e1c1a',
+    borderColor: Theme.colors.border,
     paddingVertical: 8,
   },
   eventDotRow: {
@@ -392,13 +536,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   eventReason: {
-    color: '#f8fafc',
+    color: Theme.colors.brandDarkBlue,
     fontSize: 12,
     flex: 1,
     paddingHorizontal: 8,
   },
   eventTime: {
-    color: '#64748b',
+    color: Theme.colors.brandGray,
     fontSize: 11,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
   },
@@ -406,7 +550,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
   noEventsText: {
-    color: '#475569',
+    color: Theme.colors.brandGray,
     fontSize: 12,
     fontStyle: 'italic',
     textAlign: 'center',
@@ -418,7 +562,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loaderText: {
-    color: '#64748b',
+    color: Theme.colors.brandGray,
     fontSize: 10,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     marginTop: 12,
@@ -431,13 +575,13 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   errorText: {
-    color: '#ef4444',
+    color: Theme.colors.error,
     fontSize: 14,
     textAlign: 'center',
     marginBottom: 16,
   },
   retryBtn: {
-    backgroundColor: '#c4874a',
+    backgroundColor: Theme.colors.brandEmerald,
     borderRadius: 6,
     paddingHorizontal: 20,
     paddingVertical: 10,
@@ -455,8 +599,62 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyText: {
-    color: '#64748b',
+    color: Theme.colors.brandGray,
     fontSize: 14,
     marginTop: 12,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  modalContainer: {
+    backgroundColor: Theme.colors.card,
+    borderRadius: 16,
+    padding: 24,
+    alignItems: 'center',
+    width: '100%',
+    maxWidth: 320,
+    borderWidth: 1,
+    borderColor: Theme.colors.border,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+  },
+  modalIconContainer: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  modalTitleText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 12,
+  },
+  modalMessageText: {
+    fontSize: 14,
+    color: Theme.colors.brandDarkBlue,
+    textAlign: 'center',
+    lineHeight: 20,
+    marginBottom: 24,
+  },
+  modalCloseBtn: {
+    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    width: '100%',
+    alignItems: 'center',
+  },
+  modalCloseText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 });

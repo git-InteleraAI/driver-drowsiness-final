@@ -9,3 +9,4 @@ supabase
 python-jose[cryptography]
 passlib[bcrypt]
 python-multipart
+requests>=2.31.0

@@ -23,12 +23,13 @@ class SupabaseConnector:
         """
         # Resolve path to backend/.env
         module_dir = os.path.dirname(os.path.abspath(__file__))
-        env_path = os.path.join(module_dir, "..", "backend", ".env")
+        env_path = os.path.join(module_dir, "..", "..", "backend", ".env")
 
         if not os.path.exists(env_path):
             print(f"WARNING: Backend env file not found at '{env_path}'. Checking default paths.", file=sys.stderr)
             # Try workspace root
-            env_path = os.path.join(module_dir, "..", ".env")
+            env_path = os.path.join(module_dir, "..", "..", ".env")
+
 
         # Basic parsing of .env manually to avoid issues if python-dotenv is not active
         supabase_url = None

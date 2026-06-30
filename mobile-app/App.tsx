@@ -8,6 +8,8 @@ import 'react-native-gesture-handler';
 import LoginScreen from './src/screens/LoginScreen';
 import VerifyScreen from './src/screens/VerifyScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
+import HistoryScreen from './src/screens/HistoryScreen';
+import ReportsScreen from './src/screens/ReportsScreen';
 
 const Stack = createStackNavigator();
 
@@ -37,6 +39,8 @@ export default function App() {
           <Stack.Screen name="Login" component={LoginScreen} />
           <Stack.Screen name="Verify" component={VerifyScreen} />
           <Stack.Screen name="Dashboard" component={DashboardScreen} />
+          <Stack.Screen name="History" component={HistoryScreen} />
+          <Stack.Screen name="Reports" component={ReportsScreen} />
         </Stack.Navigator>
       </NavigationContainer>
     </View>

@@ -146,6 +146,7 @@ export interface DriverSummary {
 export interface SessionReportItem {
   id: string;
   vehicle_id: string;
+  route_name?: string;
   started_at: string;
   ended_at?: string;
   duration_seconds: number;
@@ -215,13 +216,13 @@ export const sessionsApi = {
   },
 
   getHistory: async (): Promise<SessionResponse[]> => {
-    return request<SessionResponse[]>("/sessions/history", {
+    return request<SessionResponse[]>("/trips/history", {
       method: "GET",
     });
   },
 
   getSessionEvents: async (session_id: string): Promise<TelemetryEventResponse[]> => {
-    return request<TelemetryEventResponse[]>(`/sessions/${session_id}/events`, {
+    return request<TelemetryEventResponse[]>(`/trips/session/${session_id}/events`, {
       method: "GET",
     });
   },
@@ -241,7 +242,7 @@ export const sessionsApi = {
 
   getReports: async (days?: number): Promise<DriverReportResponse> => {
     const queryParam = days !== undefined ? `?days=${days}` : "";
-    return request<DriverReportResponse>(`/sessions/reports${queryParam}`, {
+    return request<DriverReportResponse>(`/trips/reports${queryParam}`, {
       method: "GET",
     });
   }
@@ -268,6 +269,7 @@ export interface PassengerDashboardResponse {
   location_name?: string;
   map_supported: boolean;
   last_updated: string;
+  passenger_name?: string;
 }
 
 export const tripsApi = {

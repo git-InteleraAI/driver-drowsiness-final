@@ -9,10 +9,11 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Ticket, LogOut, ShieldAlert } from 'lucide-react-native';
+import { Ticket, LogOut, ShieldAlert, Clock, Activity } from 'lucide-react-native';
 import { tripsApi, authApi } from '../services/api';
 import { Theme } from '../constants/theme';
 
@@ -34,7 +35,7 @@ export default function VerifyScreen({ route, navigation }: { route: any; naviga
 
     try {
       const response = await tripsApi.verify(trimmedRef);
-      
+
       // Save trip metadata for startup recovery
       await AsyncStorage.setItem('active_trip_id', response.trip_id);
       await AsyncStorage.setItem('active_vehicle_id', response.vehicle_id);
@@ -75,6 +76,17 @@ export default function VerifyScreen({ route, navigation }: { route: any; naviga
         style={{ flex: 1 }}
       >
         <View style={styles.topHeader}>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <TouchableOpacity style={styles.headerNavBtn} onPress={() => navigation.navigate('History')}>
+              <Clock size={16} color={Theme.colors.brandEmerald} />
+              <Text style={styles.headerNavText}>History</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.headerNavBtn} onPress={() => navigation.navigate('Reports')}>
+              <Activity size={16} color={Theme.colors.brandEmerald} />
+              <Text style={styles.headerNavText}>Reports</Text>
+            </TouchableOpacity>
+          </View>
+
           <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
             <LogOut size={18} color={Theme.colors.brandGray} />
             <Text style={styles.logoutText}>Logout</Text>
@@ -83,11 +95,11 @@ export default function VerifyScreen({ route, navigation }: { route: any; naviga
 
         <ScrollView contentContainerStyle={styles.scrollContainer}>
           <View style={styles.headerContainer}>
-            <View style={styles.logoCircle}>
-              <View style={styles.logoAccent}>
-                <Ticket size={32} color={Theme.colors.brandEmerald} />
-              </View>
-            </View>
+            <Image
+              source={require('../../images/drivko_logo-nobg.png')}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
             <Text style={styles.title}>Welcome, {passengerName}</Text>
             <Text style={styles.subtitle}>Verify Your Active Trip</Text>
           </View>
@@ -151,10 +163,26 @@ const styles = StyleSheet.create({
   },
   topHeader: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
     paddingHorizontal: 24,
     paddingTop: 8,
     backgroundColor: Theme.colors.background,
+  },
+  headerNavBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Theme.colors.brandLightTeal,
+    backgroundColor: Theme.colors.card,
+  },
+  headerNavText: {
+    color: Theme.colors.brandDarkBlue,
+    fontSize: 12,
+    fontWeight: 'bold',
+    marginLeft: 6,
   },
   logoutBtn: {
     flexDirection: 'row',
@@ -176,26 +204,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 24,
   },
-  logoCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    borderWidth: 1,
-    borderColor: Theme.colors.brandLightTeal,
-    alignItems: 'center',
-    justifyContent: 'center',
+  logoImage: {
+    width: 165,
+    height: 70,
     marginBottom: 16,
     marginTop: 8,
-  },
-  logoAccent: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: Theme.colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Theme.colors.brandEmerald,
   },
   title: {
     fontSize: 22,

@@ -86,7 +86,7 @@ def load_env_coordinate(key: str) -> float:
     # 2. Try parsing backend/.env file
     try:
         module_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        env_path = os.path.join(module_dir, "backend", ".env")
+        env_path = os.path.join(module_dir, "..", "backend", ".env")
         if os.path.exists(env_path):
             with open(env_path, "r", encoding="utf-8") as f:
                 for line in f:

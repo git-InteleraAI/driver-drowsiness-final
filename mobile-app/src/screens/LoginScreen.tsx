@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -21,7 +22,7 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [serverUrl, setServerUrl] = useState(getApiBaseUrl());
-  
+
   const [isRegister, setIsRegister] = useState(false);
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -42,7 +43,7 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
 
         if (token && name) {
           setAuthToken(token);
-          
+
           // Check if there was an active trip saved
           const savedTripId = await AsyncStorage.getItem('active_trip_id');
           const savedVehicleId = await AsyncStorage.getItem('active_vehicle_id');
@@ -71,7 +72,7 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
               // Connection error or trip not found, fallback to verify screen
             }
           }
-          
+
           navigation.replace('Verify', { passengerName: name });
         }
       } catch (err) {
@@ -92,7 +93,7 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
     setError('');
     setSuccess('');
     setLoading(true);
-    
+
     // Save backend IP address
     setApiBaseUrl(serverUrl);
 
@@ -104,12 +105,12 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
         setPassword('');
       } else {
         const res = await authApi.login(email, password);
-        
+
         // Persist session variables in storage
         await AsyncStorage.setItem('jwt_token', res.access_token);
         await AsyncStorage.setItem('passenger_name', res.name);
         await AsyncStorage.setItem('server_url', serverUrl);
-        
+
         // Clear forms
         setEmail('');
         setPassword('');
@@ -140,18 +141,16 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
       >
         <ScrollView contentContainerStyle={styles.scrollContainer}>
           <View style={styles.headerContainer}>
-            <View style={styles.logoCircle}>
-              <View style={styles.logoAccent}>
-                <Shield size={32} color={Theme.colors.brandEmerald} />
-              </View>
-            </View>
-            <Text style={styles.title}>Drivko Safety</Text>
-            <Text style={styles.subtitle}>Drive Safe, Stay Connected</Text>
+            <Image
+              source={require('../../images/drivko_logo-nobg.png')}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
           </View>
 
           <View style={styles.formCard}>
             <Text style={styles.cardTitle}>{isRegister ? 'Passenger Registration' : 'Passenger Login'}</Text>
-            
+
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
             {success ? <Text style={styles.successText}>{success}</Text> : null}
 
@@ -198,7 +197,7 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
             </View>
 
             <View style={styles.separator} />
-            
+
             <Text style={styles.sectionLabel}>Backend Server IP</Text>
             <View style={styles.inputWrapper}>
               <Server size={16} color={Theme.colors.brandGray} style={styles.inputIcon} />
@@ -234,7 +233,7 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.footerText}>DRIVKO PASSENGER MODULE v1.0.0</Text>
+          <Text style={styles.footerText}>DRIVKO PASSENGER v1.0.0</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -255,25 +254,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 32,
   },
-  logoCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    borderWidth: 1,
-    borderColor: Theme.colors.brandLightTeal,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  logoAccent: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: Theme.colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Theme.colors.brandEmerald,
+  logoImage: {
+    width: 165,
+    height: 70,
+    marginBottom: 8,
   },
   title: {
     fontSize: 24,

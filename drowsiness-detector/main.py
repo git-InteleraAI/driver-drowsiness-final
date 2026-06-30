@@ -174,7 +174,7 @@ def main():
     
     if not vehicle_id:
         module_dir = os.path.dirname(os.path.abspath(__file__))
-        env_path = os.path.join(module_dir, "backend", ".env")
+        env_path = os.path.join(module_dir, "..", "backend", ".env")
         if os.path.exists(env_path):
             try:
                 with open(env_path, "r", encoding="utf-8") as f:
