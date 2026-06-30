@@ -7,6 +7,7 @@ Purpose:
 """
 
 import time
+from datetime import datetime
 from config import TELEMETRY_LOG_INTERVAL_NORMAL, TELEMETRY_LOG_INTERVAL_ALERT
 from modules.supabase_connector import SupabaseConnector
 
@@ -63,7 +64,11 @@ class TelemetryService:
         safety_score: int = None,
         warning_count: int = None,
         high_risk_count: int = None,
-        alert_rate: float = None
+        alert_rate: float = None,
+        speed: int = 0,
+        latitude: float = None,
+        longitude: float = None,
+        location_name: str = None
     ) -> bool:
         """
         Orchestrate telemetry logging:
@@ -82,7 +87,12 @@ class TelemetryService:
             "mar": round(mar, 3) if mar is not None else None,
             "perclos": round(perclos, 2) if perclos is not None else None,
             "posture_state": posture_state,
-            "risk_score": round(risk_score, 2) if risk_score is not None else None
+            "risk_score": round(risk_score, 2) if risk_score is not None else None,
+            "last_updated": datetime.utcnow().isoformat() + "Z",
+            "speed": speed,
+            "latitude": latitude,
+            "longitude": longitude,
+            "location_name": location_name
         }
         if safety_score is not None:
             telemetry["safety_score"] = safety_score
@@ -110,6 +120,8 @@ class TelemetryService:
                     "perclos": round(perclos, 2) if perclos is not None else None,
                     "posture_state": posture_state,
                     "risk_score": round(risk_score, 2) if risk_score is not None else None,
+                    "latitude": latitude,
+                    "longitude": longitude
                 }
                 success = self.connector.insert_telemetry_event(payload)
                 if success:

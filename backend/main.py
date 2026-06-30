@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend_config import settings
-from routes import auth, sessions
+from routes import auth, sessions, passengers, trips
 
 app = FastAPI(
     title="Driver Drowsiness Detection API",
@@ -25,6 +25,8 @@ app.add_middleware(
 # Include endpoint routers
 app.include_router(auth.router, prefix="/api")
 app.include_router(sessions.router, prefix="/api")
+app.include_router(passengers.router, prefix="/api")
+app.include_router(trips.router, prefix="/api")
 
 @app.get("/", tags=["Health"])
 def root_endpoint():

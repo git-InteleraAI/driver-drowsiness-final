@@ -98,15 +98,37 @@ class SupabaseConnector:
 
     def is_session_ended(self, session_id: str) -> bool:
         """
-        Check if a given driving session has ended (ended_at is no longer NULL).
+        Check if a given driving session has ended (ended_at is no longer NULL)
+        or if its associated trip is no longer ACTIVE.
         """
         if not self.is_connected() or not session_id:
             return True
         try:
-            res = self.client.table("driving_sessions").select("ended_at").eq("id", session_id).execute()
+            res = self.client.table("driving_sessions")\
+                .select("ended_at, trip_id, trips(trip_status)")\
+                .eq("id", session_id)\
+                .execute()
             if res.data and len(res.data) > 0:
-                ended_at = res.data[0].get("ended_at")
-                return ended_at is not None
+                session = res.data[0]
+                ended_at = session.get("ended_at")
+                if ended_at is not None:
+                    return True
+                
+                # Check trip status to see if it is no longer ACTIVE
+                trip_info = session.get("trips")
+                if trip_info and trip_info.get("trip_status") != "ACTIVE":
+                    try:
+                        now_str = datetime.utcnow().isoformat()
+                        self.client.table("driving_sessions")\
+                            .update({"ended_at": now_str})\
+                            .eq("id", session_id)\
+                            .execute()
+                        print(f"INFO: Auto-ended session {session_id} because trip status is {trip_info.get('trip_status')}")
+                    except Exception as end_err:
+                        print(f"WARNING: Failed to auto-end session in DB: {end_err}", file=sys.stderr)
+                    return True
+                
+                return False
         except Exception as e:
             print(f"ERROR checking session ended status: {e}", file=sys.stderr)
         return True
@@ -206,3 +228,73 @@ class SupabaseConnector:
         except Exception as e:
             print(f"ERROR fetching alert counts for session {session_id}: {e}", file=sys.stderr)
             return {"warning": 0, "high_risk": 0}
+
+    def fetch_active_trip_for_vehicle(self, vehicle_id: str) -> dict:
+        """
+        Query the trips table for the active trip assigned to this vehicle ID.
+        """
+        if not self.is_connected() or not vehicle_id:
+            return None
+        try:
+            res = self.client.table("trips")\
+                .select("*")\
+                .eq("vehicle_id", vehicle_id)\
+                .eq("trip_status", "ACTIVE")\
+                .order("trip_start_time", desc=True)\
+                .limit(1)\
+                .execute()
+            if res.data and len(res.data) > 0:
+                return res.data[0]
+        except Exception as e:
+            print(f"ERROR fetching active trip for vehicle {vehicle_id}: {e}", file=sys.stderr)
+        return None
+
+    def fetch_all_active_trips(self) -> list:
+        """
+        Query the trips table for all active trips.
+        """
+        if not self.is_connected():
+            return []
+        try:
+            res = self.client.table("trips")\
+                .select("*")\
+                .eq("trip_status", "ACTIVE")\
+                .order("trip_start_time", desc=True)\
+                .execute()
+            if res.data:
+                return res.data
+        except Exception as e:
+            print(f"ERROR fetching all active trips: {e}", file=sys.stderr)
+        return []
+
+    def get_or_create_driving_session(self, trip_id: str, vehicle_id: str) -> dict:
+        """
+        Find an active driving session for the trip, or create a new one if it doesn't exist.
+        """
+        if not self.is_connected() or not trip_id:
+            return None
+        try:
+            # 1. Search for existing session where ended_at is NULL
+            res = self.client.table("driving_sessions")\
+                .select("*")\
+                .eq("trip_id", trip_id)\
+                .is_("ended_at", "null")\
+                .limit(1)\
+                .execute()
+            if res.data and len(res.data) > 0:
+                return res.data[0]
+
+            # 2. Otherwise create a new session
+            new_session = {
+                "trip_id": trip_id,
+                "vehicle_id": vehicle_id,
+                "total_alerts": 0,
+                "safety_score": 100
+            }
+            insert_res = self.client.table("driving_sessions").insert(new_session).execute()
+            if insert_res.data and len(insert_res.data) > 0:
+                return insert_res.data[0]
+        except Exception as e:
+            print(f"ERROR resolving session for trip {trip_id}: {e}", file=sys.stderr)
+        return None
+

@@ -74,20 +74,20 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 export interface AuthResponse {
   access_token: string;
   token_type: string;
-  driver_id: string;
-  full_name: string;
+  passenger_id: string;
+  name: string;
 }
 
 export const authApi = {
-  register: async (email: string, password_hash: string, full_name: string) => {
-    return request<any>("/auth/register", {
+  register: async (email: string, password_hash: string, name: string) => {
+    return request<any>("/auth/passenger/register", {
       method: "POST",
-      body: JSON.stringify({ email, password: password_hash, full_name }),
+      body: JSON.stringify({ email, password: password_hash, name }),
     });
   },
 
   login: async (email: string, password_hash: string): Promise<AuthResponse> => {
-    const response = await request<AuthResponse>("/auth/login", {
+    const response = await request<AuthResponse>("/auth/passenger/login", {
       method: "POST",
       body: JSON.stringify({ email, password: password_hash }),
     });
@@ -97,7 +97,7 @@ export const authApi = {
   },
 
   getProfile: async () => {
-    return request<any>("/auth/me", {
+    return request<any>("/auth/passenger/me", {
       method: "GET",
     });
   },
@@ -242,6 +242,44 @@ export const sessionsApi = {
   getReports: async (days?: number): Promise<DriverReportResponse> => {
     const queryParam = days !== undefined ? `?days=${days}` : "";
     return request<DriverReportResponse>(`/sessions/reports${queryParam}`, {
+      method: "GET",
+    });
+  }
+};
+
+// -------------------------------------------------------------
+// Trips & Verification Endpoints
+// -------------------------------------------------------------
+
+export interface VerifiedTripResponse {
+  trip_id: string;
+  vehicle_id: string;
+  route_name: string;
+  trip_status: string;
+}
+
+export interface PassengerDashboardResponse {
+  vehicle_id: string;
+  route_name: string;
+  trip_status: string;
+  driver_safety_status: string;
+  latest_alert: string;
+  current_speed: number;
+  location_name?: string;
+  map_supported: boolean;
+  last_updated: string;
+}
+
+export const tripsApi = {
+  verify: async (reference_number: string): Promise<VerifiedTripResponse> => {
+    return request<VerifiedTripResponse>("/trips/verify", {
+      method: "POST",
+      body: JSON.stringify({ reference_number }),
+    });
+  },
+
+  getDashboard: async (trip_id: string): Promise<PassengerDashboardResponse> => {
+    return request<PassengerDashboardResponse>(`/trips/${trip_id}/passenger-dashboard`, {
       method: "GET",
     });
   }

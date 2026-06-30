@@ -213,3 +213,8 @@ SAFETY_WARNING_WEIGHT = 2
 SAFETY_HIGH_RISK_WEIGHT = 10
 # Minimum session duration in hours to scale safety score penalties (0.25 hours = 15 mins)
 SAFETY_MIN_DURATION_HOURS = 0.25
+
+# ---------------------------------------------------------
+# Speed Simulation settings (For development / testing only)
+# ---------------------------------------------------------
+SIMULATE_SPEED = False

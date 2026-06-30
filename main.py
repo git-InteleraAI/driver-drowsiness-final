@@ -54,6 +54,7 @@ from config import (
     POSTURE_WARNING_FRAMES,
     POSTURE_FALL_FRAMES,
     DEFAULT_COLOR_MODE,
+    SIMULATE_SPEED,
 )
 
 from modules.video_stream import VideoStream
@@ -70,6 +71,8 @@ from modules.supabase_connector import SupabaseConnector
 from modules.session_service import SessionService
 from modules.telemetry_service import TelemetryService
 from modules.safety_score_service import SafetyScoreService
+from utils.geolocation import resolve_host_location
+
 
 
 def draw_dark_text(frame, text, position, color=(20, 20, 20), font_scale=0.58):
@@ -148,36 +151,126 @@ def main():
         print("ERROR: Supabase is not connected. Make sure backend/.env has valid credentials.")
         return
 
+    # Resolve actual host location at startup
+    real_lat, real_lon, real_loc_name = resolve_host_location()
+
+
+    # Parse VEHICLE_ID with precedence: 
+    # 1. Command-line argument (--vehicle or -v)
+    # 2. Environment Variable
+    # 3. env file
+    # 4. Interactive selection from active trips in database
+    import argparse
+    import os
+    
+    parser = argparse.ArgumentParser(description="Driver Drowsiness Detection System")
+    parser.add_argument("-v", "--vehicle", type=str, help="Vehicle ID to monitor (e.g. BUS-101)")
+    args, unknown = parser.parse_known_args()
+    
+    vehicle_id = args.vehicle
+    
+    if not vehicle_id:
+        vehicle_id = os.environ.get("VEHICLE_ID")
+    
+    if not vehicle_id:
+        module_dir = os.path.dirname(os.path.abspath(__file__))
+        env_path = os.path.join(module_dir, "backend", ".env")
+        if os.path.exists(env_path):
+            try:
+                with open(env_path, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if not line or line.startswith("#"):
+                            continue
+                        if "=" in line:
+                            parts = line.split("=", 1)
+                            if parts[0].strip() == "VEHICLE_ID":
+                                vehicle_id = parts[1].strip().strip('"').strip("'")
+            except Exception as e:
+                print(f"WARNING: Failed to parse backend/.env for VEHICLE_ID: {e}")
+
+    if not vehicle_id:
+        print("\nResolving active trips from Supabase database...")
+        active_trips = connector.fetch_all_active_trips()
+        
+        if active_trips:
+            print("\nAvailable Active Trips:")
+            for idx, trip in enumerate(active_trips, 1):
+                print(f" [{idx}] Vehicle: {trip.get('vehicle_id')} | Route: {trip.get('route_name')}")
+            print(f" [{len(active_trips) + 1}] Enter a custom Vehicle ID")
+            
+            while True:
+                choice = input(f"Select vehicle option [1-{len(active_trips) + 1}] (default: 1): ").strip()
+                if not choice:
+                    vehicle_id = active_trips[0].get("vehicle_id")
+                    break
+                try:
+                    choice_idx = int(choice)
+                    if 1 <= choice_idx <= len(active_trips):
+                        vehicle_id = active_trips[choice_idx - 1].get("vehicle_id")
+                        break
+                    elif choice_idx == len(active_trips) + 1:
+                        custom_id = input("Enter custom Vehicle ID: ").strip()
+                        if custom_id:
+                            vehicle_id = custom_id
+                            break
+                        else:
+                            print("Vehicle ID cannot be empty. Please try again.")
+                    else:
+                        print(f"Invalid option. Please enter a number between 1 and {len(active_trips) + 1}.")
+                except ValueError:
+                    print("Invalid input. Please enter a valid number.")
+        else:
+            print("\nNo active trips found in the database.")
+            while True:
+                custom_id = input("Enter Vehicle ID to monitor (e.g. BUS-101): ").strip()
+                if custom_id:
+                    vehicle_id = custom_id
+                    break
+                print("Vehicle ID cannot be empty. Please try again.")
+
+    print(f"\nTarget Vehicle Selected: {vehicle_id}")
+
+
     session_service = SessionService(connector)
     telemetry_service = TelemetryService(connector)
     safety_score_service = SafetyScoreService(connector)
 
     while True:
         print("\n=====================================================================")
-        print("Waiting for an active driving session to be started from the mobile app...")
+        print(f"Scanning for active passenger trip details for vehicle {vehicle_id}...")
         print("=====================================================================")
         
-        active_session = None
+        active_trip = None
         try:
             while True:
-                active_session = session_service.get_active_session()
-                if active_session:
+                active_trip = connector.fetch_active_trip_for_vehicle(vehicle_id)
+                if active_trip:
                     break
-                time.sleep(2.0)
+                time.sleep(5.0)
         except KeyboardInterrupt:
             print("\nExiting Driver Drowsiness Detection System. Goodbye!")
             break
 
+        trip_id = active_trip["id"]
+        route_name = active_trip["route_name"]
+
+        # Get or create driving session directly linked to the resolved trip
+        active_session = connector.get_or_create_driving_session(trip_id, vehicle_id)
+        if not active_session:
+            print("ERROR: Failed to establish driving session. Retrying in 5 seconds...")
+            time.sleep(5.0)
+            continue
+
         session_id = active_session["id"]
         started_at_iso = active_session.get("started_at")
-        driver_info = active_session.get("drivers", {})
-        driver_name = driver_info.get("full_name", "Unknown Driver") if driver_info else "Unknown Driver"
-        driver_email = driver_info.get("email", "unknown@driver.com") if driver_info else "unknown@driver.com"
-        vehicle_id = active_session.get("vehicle_id", "Unknown Vehicle")
+        
+        driver_name = "Autonomous System"
+        driver_email = "node@drivko.com"
 
-        print("\n>>> ACTIVE SESSION DETECTED <<<")
+        print("\n>>> ACTIVE SESSION RESOLVED <<<")
         print(f"Session ID : {session_id}")
-        print(f"Driver     : {driver_name} ({driver_email})")
+        print(f"Route      : {route_name}")
         print(f"Vehicle    : {vehicle_id}")
         print("Initializing cameras and detection models...")
 
@@ -388,6 +481,12 @@ def main():
 
                 if telemetry_service.should_log(status, reason):
                     live_score = safety_score_service.update_live_score(session_id, status, started_at_iso)
+                    
+                    # Resolve telemetry speed (simulate if flag is active)
+                    current_speed = 0
+                    if SIMULATE_SPEED:
+                        current_speed = int(65 + (time.time() % 30))
+                        
                     telemetry_service.log_event(
                         session_id=session_id,
                         status=status,
@@ -399,8 +498,13 @@ def main():
                         safety_score=live_score,
                         warning_count=safety_score_service.warning_count,
                         high_risk_count=safety_score_service.high_risk_count,
-                        alert_rate=safety_score_service.alert_rate
+                        alert_rate=safety_score_service.alert_rate,
+                        speed=current_speed,
+                        latitude=real_lat,
+                        longitude=real_lon,
+                        location_name=real_loc_name
                     )
+
 
                 # -----------------------------------------------------
                 # Prepare display frame
