@@ -183,14 +183,16 @@ LOW_LIGHT_BRIGHTNESS_THRESHOLD = 55
 # ---------------------------------------------------------
 # Alert stability settings
 # ---------------------------------------------------------
-ALERT_HOLD_SECONDS = 2.5
-NORMAL_RECOVERY_SECONDS = 3.0
+ALERT_HOLD_SECONDS = 1.0
+NORMAL_RECOVERY_SECONDS = 1.2
 
 # ---------------------------------------------------------
 # Posture stability settings
 # ---------------------------------------------------------
-POSTURE_WARNING_FRAMES = 10
-POSTURE_FALL_FRAMES = 16
+# Number of continuous frames required to trigger warnings or high-risk states.
+# Higher values ensure brief normal movement shifts do not cause false alarms.
+POSTURE_WARNING_FRAMES = 20  # ~1.3 seconds at 15 FPS
+POSTURE_FALL_FRAMES = 35     # ~2.3 seconds at 15 FPS
 
 # ---------------------------------------------------------
 # Camera color settings
@@ -217,4 +219,33 @@ SAFETY_MIN_DURATION_HOURS = 0.25
 # ---------------------------------------------------------
 # Speed Simulation settings (For development / testing only)
 # ---------------------------------------------------------
-SIMULATE_SPEED = False
+SIMULATE_SPEED = False
+
+# ---------------------------------------------------------
+# Feature Toggles: Enable / Disable Eye and Posture checks
+# ---------------------------------------------------------
+ENABLE_EYE_DETECTION = True
+ENABLE_POSTURE_DETECTION = True
+
+# ----------------------1-----------------------------------
+# Face-Mesh Posture Calibration & Thresholds
+# ---------------------------------------------------------
+# Head Tilt Angle (Degrees): roll left/right (measured via eyes line tilt).
+# Only triggers if head is tilted significantly (e.g. falling asleep to side).
+POSTURE_TILT_WARNING_DEGREES = 14.0  # Alert if head tilts more than 14 degrees
+POSTURE_TILT_FALL_DEGREES = 25.0     # Alert if head tilts more than 25 degrees
+
+# Head Drop (Pitch Drop deviation from baseline).
+# Triggers if the nose moves up relative to eyes (head nodding down).
+POSTURE_DROP_WARNING_RATIO = 0.08    # Mild forward slump deviation
+POSTURE_DROP_FALL_RATIO = 0.15       # Heavy forward collapse deviation
+
+# Side Lean/Turn (Yaw deviation from baseline).
+# Triggers if the nose shifts left or right relative to eye midpoint.
+POSTURE_LEAN_WARNING_RATIO = 0.08    # Mild body lean/turn deviation
+POSTURE_LEAN_FALL_RATIO = 0.16       # Heavy body lean/collapse deviation
+
+# Back Lean (Pitch Lift deviation from baseline).
+# Triggers if the nose moves down relative to eyes (head leaning back).
+POSTURE_BACK_WARNING_RATIO = 0.08    # Leaning back slightly deviation
+POSTURE_BACK_FALL_RATIO = 0.15       # Leaning back heavily deviation

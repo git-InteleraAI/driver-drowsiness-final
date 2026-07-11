@@ -169,4 +169,23 @@ INSERT INTO public.passenger_trip_details (trip_id, passenger_name, pnr_number, 
 VALUES 
     ('a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d', 'John Doe', 'PNR1002030', 'TKT998877', 'SRL112233'),
     ('b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e', 'Jane Smith', 'PNR2004060', 'TKT112233', 'SRL445566');
-*/
+    */
+    
+-- Disable Row Level Security on all tables
+ALTER TABLE public.drivers DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.driving_sessions DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.telemetry_events DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.passengers DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.trips DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.passenger_trip_details DISABLE ROW LEVEL SECURITY;
+ALTER TABLE public.trip_access_sessions DISABLE ROW LEVEL SECURITY;
+
+-- Drop existing RLS policies
+DROP POLICY IF EXISTS "Allow all operations for authenticated service keys" ON public.drivers;
+DROP POLICY IF EXISTS "Allow all operations for sessions" ON public.driving_sessions;
+DROP POLICY IF EXISTS "Allow all operations for telemetry" ON public.telemetry_events;
+DROP POLICY IF EXISTS "Allow all operations for passengers" ON public.passengers;
+DROP POLICY IF EXISTS "Allow all operations for trips" ON public.trips;
+DROP POLICY IF EXISTS "Allow all operations for passenger_trip_details" ON public.passenger_trip_details;
+DROP POLICY IF EXISTS "Allow all operations for trip_access_sessions" ON public.trip_access_sessions;
+

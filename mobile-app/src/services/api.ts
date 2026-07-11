@@ -29,7 +29,7 @@ export const getAuthToken = () => {
 // Generic request helper
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
-  
+
   const headers = new Headers(options.headers || {});
   headers.set("Content-Type", "application/json");
   if (jwtToken) {
@@ -43,7 +43,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
   try {
     const response = await fetch(url, config);
-    
+
     if (!response.ok) {
       const errorText = await response.text();
       let errorMessage = "Request failed";

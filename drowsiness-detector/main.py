@@ -55,6 +55,8 @@ from config import (
     POSTURE_FALL_FRAMES,
     DEFAULT_COLOR_MODE,
     SIMULATE_SPEED,
+    ENABLE_EYE_DETECTION,
+    ENABLE_POSTURE_DETECTION,
 )
 
 from modules.video_stream import VideoStream
@@ -375,10 +377,10 @@ def main():
                 left_eye_points = []
                 right_eye_points = []
                 mouth_points = []
+                landmark_points = []
 
                 posture_state = "UNKNOWN"
                 posture_metrics = {}
-                upper_body_points = {}
 
                 # -----------------------------------------------------
                 # Update lighting status
@@ -424,50 +426,82 @@ def main():
                     stable_monitor.update_face_presence(False)
 
                 # -----------------------------------------------------
-                # Upper-body pose detection for slump/fall analysis
+                # Face-mesh-based head posture detection for slump/fall analysis
                 # -----------------------------------------------------
                 if pose_detector is not None:
-                    pose_results = pose_detector.process(processed_frame)
-                    upper_body_points = pose_detector.get_upper_body_points(
-                        pose_results,
-                        processed_frame.shape
-                    )
-                    posture_state, posture_metrics = pose_detector.detect_posture_state(upper_body_points)
+                    # Pass the 468 landmark coordinates directly to the face-mesh posture tracker
+                    posture_state, posture_metrics = pose_detector.detect_posture_state(landmark_points)
 
                 # -----------------------------------------------------
-                # Long-term fatigue signal
+                # Long-term fatigue signal (PERCLOS)
                 # -----------------------------------------------------
                 perclos_value = perclos_tracker.get_perclos()
 
                 # -----------------------------------------------------
-                # Stable fatigue evaluation
+                # Independent Stable eye fatigue evaluation
                 # -----------------------------------------------------
-                status, reason = stable_monitor.evaluate(perclos_value)
+                eye_status = "NORMAL"
+                eye_reason = ""
+                if ENABLE_EYE_DETECTION:
+                    eye_status, eye_reason = stable_monitor.evaluate(perclos_value)
 
                 # -----------------------------------------------------
-                # Override with upper-body posture if serious slump/fall is seen
+                # Independent head posture fatigue evaluation
                 # -----------------------------------------------------
-                if posture_state in ["FALLEN FORWARD", "FALLEN LEFT", "FALLEN RIGHT"]:
+                posture_status = "NORMAL"
+                posture_reason = ""
+                if ENABLE_POSTURE_DETECTION:
+                    if posture_state in ["FALLEN FORWARD", "FALLEN LEFT", "FALLEN RIGHT"]:
+                        posture_status = "HIGH RISK"
+                        if posture_state == "FALLEN FORWARD":
+                            posture_reason = "Driver head/body collapsed forward"
+                        elif posture_state == "FALLEN LEFT":
+                            posture_reason = "Driver collapsed toward left side"
+                        elif posture_state == "FALLEN RIGHT":
+                            posture_reason = "Driver collapsed toward right side"
+
+                    elif posture_state in ["FRONT SLUMP", "LEFT SLUMP", "RIGHT SLUMP", "BACK LEAN"]:
+                        posture_status = "WARNING"
+                        if posture_state == "FRONT SLUMP":
+                            posture_reason = "Driver is slumping forward"
+                        elif posture_state == "LEFT SLUMP":
+                            posture_reason = "Driver head/body leaning left"
+                        elif posture_state == "RIGHT SLUMP":
+                            posture_reason = "Driver head/body leaning right"
+                        elif posture_state == "BACK LEAN":
+                            posture_reason = "Driver head leaning backward"
+
+                # -----------------------------------------------------
+                # Combine eye and posture signals
+                # -----------------------------------------------------
+                # 1. Determine final combined status (HIGH RISK/WARNING overrides NO FACE/LOW LIGHT)
+                if eye_status == "HIGH RISK" or posture_status == "HIGH RISK":
                     status = "HIGH RISK"
-
-                    if posture_state == "FALLEN FORWARD":
-                        reason = "Driver head/body collapsed forward"
-                    elif posture_state == "FALLEN LEFT":
-                        reason = "Driver collapsed toward left side"
-                    elif posture_state == "FALLEN RIGHT":
-                        reason = "Driver collapsed toward right side"
-
-                elif posture_state in ["FRONT SLUMP", "LEFT SLUMP", "RIGHT SLUMP", "BACK LEAN"] and status == "NORMAL":
+                elif eye_status == "WARNING" or posture_status == "WARNING":
                     status = "WARNING"
+                elif eye_status in ["NO FACE", "LOW LIGHT"]:
+                    status = eye_status
+                else:
+                    status = "NORMAL"
 
-                    if posture_state == "FRONT SLUMP":
-                        reason = "Driver is slumping forward"
-                    elif posture_state == "LEFT SLUMP":
-                        reason = "Driver head/body leaning left"
-                    elif posture_state == "RIGHT SLUMP":
-                        reason = "Driver head/body leaning right"
-                    elif posture_state == "BACK LEAN":
-                        reason = "Driver head leaning backward"
+                # 2. Combine reasons for trigger explanation
+                reasons_list = []
+                if status in ["HIGH RISK", "WARNING"]:
+                    if eye_status in ["HIGH RISK", "WARNING"] and eye_reason:
+                        reasons_list.append(eye_reason)
+                    if posture_status in ["HIGH RISK", "WARNING"] and posture_reason:
+                        reasons_list.append(posture_reason)
+                        
+                    if reasons_list:
+                        reason = " & ".join(reasons_list)
+                    else:
+                        reason = "Fatigue detected"
+                elif status == "NO FACE":
+                    reason = "Face not clearly visible"
+                elif status == "LOW LIGHT":
+                    reason = "Scene is too dark for reliable analysis"
+                else:
+                    reason = "Driver appears normal"
 
                 # -----------------------------------------------------
                 # Logging and Session Checking Controller
@@ -520,7 +554,7 @@ def main():
                     display_frame = draw_feature_points(display_frame, mouth_points, color=(180, 120, 0), radius=2)
 
                 if SHOW_POSE_POINTS and pose_detector is not None:
-                    display_frame = pose_detector.draw_pose_points(display_frame, upper_body_points)
+                    display_frame = pose_detector.draw_pose_points(display_frame, landmark_points)
 
                 # -----------------------------------------------------
                 # Dark text colors
@@ -606,11 +640,14 @@ def main():
 
                 metrics_text = ""
                 if posture_metrics:
-                    metrics_text = (
-                        f"H:{posture_metrics.get('head_height_ratio', 0):.2f} "
-                        f"X:{posture_metrics.get('horizontal_offset_ratio', 0):.2f} "
-                        f"E:{posture_metrics.get('ear_tilt_ratio', 0):.2f}"
-                    )
+                    if posture_metrics.get("calibrating"):
+                        metrics_text = "[CALIBRATING...]"
+                    else:
+                        metrics_text = (
+                            f"Tilt:{posture_metrics.get('tilt_angle', 0):.1f}deg "
+                            f"Drop:{posture_metrics.get('head_drop_ratio', 0):.2f} "
+                            f"Lean:{posture_metrics.get('side_lean_ratio', 0):.2f}"
+                        )
 
                 draw_dark_text(
                     display_frame,
