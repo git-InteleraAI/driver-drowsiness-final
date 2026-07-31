@@ -438,14 +438,26 @@ def get_passenger_session_events(
         if not access_res.data or len(access_res.data) == 0:
             raise HTTPException(status_code=403, detail="Unauthorized access to this session events")
 
-        # 3. Retrieve events
-        events_res = db.table("telemetry_events")\
-            .select("*")\
-            .eq("session_id", session_id)\
-            .order("timestamp", desc=False)\
-            .execute()
+        # 3. Retrieve events (chunked to bypass PostgREST's 1,000 row default limit)
+        all_events = []
+        chunk_size = 1000
+        current_offset = 0
+        while True:
+            ev_res = db.table("telemetry_events")\
+                .select("*")\
+                .eq("session_id", session_id)\
+                .order("timestamp", desc=False)\
+                .range(current_offset, current_offset + chunk_size - 1)\
+                .execute()
+            chunk = ev_res.data or []
+            if not chunk:
+                break
+            all_events.extend(chunk)
+            if len(chunk) < chunk_size:
+                break
+            current_offset += chunk_size
         
-        return events_res.data or []
+        return all_events
     except HTTPException:
         raise
     except Exception as e:

@@ -1,0 +1,135 @@
+.safety-score-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.safety-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.safety-score-pill:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.info-icon {
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.safety-score-container:hover .info-icon {
+  opacity: 1;
+}
+
+.score-tooltip-popup {
+  position: absolute;
+  bottom: 125%;
+  left: 0;
+  transform: none;
+  width: 290px;
+  max-width: 85vw;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  padding: 14px;
+  z-index: 9999;
+  animation: tooltipFade 0.2s ease-out;
+  pointer-events: none;
+}
+
+.score-tooltip-popup.align-right {
+  left: auto !important;
+  right: 0 !important;
+}
+
+@keyframes tooltipFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tooltip-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--brand-dark-blue);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tooltip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.78rem;
+}
+
+.tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tooltip-label {
+  color: var(--brand-gray);
+}
+
+.tooltip-value {
+  font-weight: 600;
+  color: var(--brand-dark-blue);
+}
+
+.tooltip-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 4px 0;
+}
+
+.tooltip-formula {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--brand-gray);
+}
+
+.formula-box {
+  background: var(--bg-input);
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  font-family: monospace;
+  font-size: 0.72rem;
+  color: var(--brand-emerald);
+  border: 1px solid var(--border-color);
+}
+
+.tooltip-note {
+  margin-top: 4px;
+  padding: 6px 8px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: var(--radius-sm);
+  color: #059669;
+  font-size: 0.73rem;
+  line-height: 1.3;
+}

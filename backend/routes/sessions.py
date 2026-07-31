@@ -11,7 +11,7 @@ detector_root = os.path.join(project_root, "drowsiness-detector")
 if detector_root not in sys.path:
     sys.path.append(detector_root)
 
-from modules.safety_score_service import SafetyScoreService
+from modules.safety_score_service import SafetyScoreService  # type: ignore
 
 from database import get_db
 from routes.auth import get_current_driver
@@ -146,10 +146,30 @@ def start_session(
     except Exception as e:
         print(f"WARNING: Failed to auto-close previous active sessions: {e}")
 
+    # 2. Link session to active or pending trip for this vehicle
+    trip_id = None
+    try:
+        trip_res = db.table("trips")\
+            .select("id, trip_status")\
+            .eq("vehicle_id", payload.vehicle_id)\
+            .in_("trip_status", ["ACTIVE", "PENDING"])\
+            .order("trip_start_time", desc=True)\
+            .limit(1)\
+            .execute()
+        if trip_res.data and len(trip_res.data) > 0:
+            matched_trip = trip_res.data[0]
+            trip_id = matched_trip["id"]
+            if matched_trip.get("trip_status") == "PENDING":
+                db.table("trips").update({"trip_status": "ACTIVE"}).eq("id", trip_id).execute()
+    except Exception as trip_err:
+        print(f"WARNING: Could not link trip to session: {trip_err}")
+
     session_data = {
         "driver_id": current_driver["id"],
         "vehicle_id": payload.vehicle_id
     }
+    if trip_id:
+        session_data["trip_id"] = trip_id
     
     try:
         response = db.table("driving_sessions").insert(session_data).execute()
@@ -266,6 +286,15 @@ def end_session(
             )
         
         ended_session = update_res.data[0]
+        if ended_session.get("trip_id"):
+            try:
+                db.table("trips").update({
+                    "trip_status": "COMPLETED",
+                    "trip_end_time": now_str
+                }).eq("id", ended_session["trip_id"]).execute()
+            except Exception as t_err:
+                print(f"Warning: Failed to sync trip status on session end: {t_err}")
+
         score_val = ended_session.get("safety_score", 100)
         return SessionEndResponse(
             id=ended_session["id"],
@@ -644,7 +673,7 @@ def get_reports(
     Get Driver Safety reports and session analytics.
     """
     try:
-        from modules.report_service import ReportService
+        from modules.report_service import ReportService  # type: ignore
         service = ReportService(db)
         return service.generate_driver_report(current_driver["id"], days)
     except Exception as e:

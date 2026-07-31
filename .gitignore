@@ -52,6 +52,20 @@ Thumbs.db
 ehthumbs.db
 desktop.ini
 
+# Node / Web dependencies & builds
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Environment variables
+.env
+.env.*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
 # IDEs and editors
 .vscode/
 .idea/
@@ -60,3 +74,4 @@ desktop.ini
 *.njsproj
 *.sln
 *.sw?
+

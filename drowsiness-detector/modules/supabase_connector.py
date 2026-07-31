@@ -240,12 +240,19 @@ class SupabaseConnector:
             res = self.client.table("trips")\
                 .select("*")\
                 .eq("vehicle_id", vehicle_id)\
-                .eq("trip_status", "ACTIVE")\
+                .in_("trip_status", ["ACTIVE", "PENDING"])\
                 .order("trip_start_time", desc=True)\
                 .limit(1)\
                 .execute()
             if res.data and len(res.data) > 0:
-                return res.data[0]
+                trip = res.data[0]
+                if trip.get("trip_status") == "PENDING":
+                    try:
+                        self.client.table("trips").update({"trip_status": "ACTIVE"}).eq("id", trip["id"]).execute()
+                        trip["trip_status"] = "ACTIVE"
+                    except Exception:
+                        pass
+                return trip
         except Exception as e:
             print(f"ERROR fetching active trip for vehicle {vehicle_id}: {e}", file=sys.stderr)
         return None
