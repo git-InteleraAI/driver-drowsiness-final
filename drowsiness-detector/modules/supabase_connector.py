@@ -11,6 +11,7 @@ import os
 import sys
 from datetime import datetime, timedelta, timezone
 from supabase import create_client, Client
+from dotenv import load_dotenv
 
 class SupabaseConnector:
     def __init__(self):
@@ -19,45 +20,24 @@ class SupabaseConnector:
 
     def _initialize_client(self):
         """
-        Load backend/.env configuration and initialize the Supabase client.
+        Load backend/.env configuration using python-dotenv and initialize the Supabase client.
         """
         # Resolve path to backend/.env
         module_dir = os.path.dirname(os.path.abspath(__file__))
         env_path = os.path.join(module_dir, "..", "..", "backend", ".env")
 
-        if not os.path.exists(env_path):
-            print(f"WARNING: Backend env file not found at '{env_path}'. Checking default paths.", file=sys.stderr)
-            # Try workspace root
-            env_path = os.path.join(module_dir, "..", "..", ".env")
-
-
-        # Basic parsing of .env manually to avoid issues if python-dotenv is not active
-        supabase_url = None
-        supabase_key = None
-
+        # Load environment variables cleanly
         if os.path.exists(env_path):
-            try:
-                with open(env_path, "r", encoding="utf-8") as f:
-                    for line in f:
-                        line = line.strip()
-                        if not line or line.startswith("#"):
-                            continue
-                        if "=" in line:
-                            parts = line.split("=", 1)
-                            key = parts[0].strip()
-                            val = parts[1].strip().strip('"').strip("'")
-                            if key == "SUPABASE_URL":
-                                supabase_url = val
-                            elif key == "SUPABASE_KEY":
-                                supabase_key = val
-            except Exception as e:
-                print(f"ERROR: Failed reading env file: {e}", file=sys.stderr)
+            load_dotenv(dotenv_path=env_path)
+        else:
+            root_env = os.path.join(module_dir, "..", "..", ".env")
+            if os.path.exists(root_env):
+                load_dotenv(dotenv_path=root_env)
+            else:
+                load_dotenv()
 
-        # Fallback to system env if manual parsing didn't find it
-        if not supabase_url:
-            supabase_url = os.environ.get("SUPABASE_URL")
-        if not supabase_key:
-            supabase_key = os.environ.get("SUPABASE_KEY")
+        supabase_url = os.environ.get("SUPABASE_URL")
+        supabase_key = os.environ.get("SUPABASE_KEY")
 
         if not supabase_url or not supabase_key:
             print("ERROR: Supabase URL or Key is missing. Please verify 'backend/.env'.", file=sys.stderr)
@@ -82,7 +62,6 @@ class SupabaseConnector:
             return None
         
         try:
-            # Query driving_sessions where ended_at is null and started_at is within the last 15 minutes
             time_limit = (datetime.now(timezone.utc) - timedelta(minutes=15)).isoformat()
             res = self.client.table("driving_sessions")\
                 .select("*, drivers(*)")\
@@ -151,7 +130,6 @@ class SupabaseConnector:
             if "column" in err_str or "does not exist" in err_str:
                 print("WARNING: Live database table does not support new telemetry columns (perclos, posture_state, risk_score).", file=sys.stderr)
                 print("Falling back to inserting standard schema columns only...", file=sys.stderr)
-                # Fallback schema insert
                 fallback_payload = {
                     "session_id": payload.get("session_id"),
                     "status": payload.get("status"),
@@ -176,11 +154,9 @@ class SupabaseConnector:
         if not self.is_connected() or not session_id:
             return
         try:
-            # First fetch current alert count
             res = self.client.table("driving_sessions").select("total_alerts").eq("id", session_id).execute()
             if res.data and len(res.data) > 0:
                 current_alerts = res.data[0].get("total_alerts", 0)
-                # Update with incremented value
                 self.client.table("driving_sessions").update({
                     "total_alerts": current_alerts + 1
                 }).eq("id", session_id).execute()
@@ -255,7 +231,7 @@ class SupabaseConnector:
                 return trip
         except Exception as e:
             print(f"ERROR fetching active trip for vehicle {vehicle_id}: {e}", file=sys.stderr)
-        return None
+            return None
 
     def fetch_all_active_trips(self) -> list:
         """
@@ -282,7 +258,6 @@ class SupabaseConnector:
         if not self.is_connected() or not trip_id:
             return None
         try:
-            # 1. Search for existing session where ended_at is NULL
             res = self.client.table("driving_sessions")\
                 .select("*")\
                 .eq("trip_id", trip_id)\
@@ -292,7 +267,6 @@ class SupabaseConnector:
             if res.data and len(res.data) > 0:
                 return res.data[0]
 
-            # 2. Otherwise create a new session
             new_session = {
                 "trip_id": trip_id,
                 "vehicle_id": vehicle_id,
@@ -305,4 +279,3 @@ class SupabaseConnector:
         except Exception as e:
             print(f"ERROR resolving session for trip {trip_id}: {e}", file=sys.stderr)
         return None
-

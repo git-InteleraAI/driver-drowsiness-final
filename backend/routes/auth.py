@@ -37,31 +37,7 @@ class DriverResponse(BaseModel):
     created_at: str
 
 
-# Password helpers
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    try:
-        return bcrypt.checkpw(
-            plain_password.encode("utf-8"),
-            hashed_password.encode("utf-8")
-        )
-    except Exception:
-        return False
-
-def get_password_hash(password: str) -> str:
-    pwd_bytes = password.encode("utf-8")
-    salt = bcrypt.gensalt()
-    hashed = bcrypt.hashpw(pwd_bytes, salt)
-    return hashed.decode("utf-8")
-
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
-    to_encode = data.copy()
-    if expires_delta:
-        expire = datetime.utcnow() + expires_delta
-    else:
-        expire = datetime.utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, settings.JWT_SECRET_KEY, algorithm="HS256")
-    return encoded_jwt
+# Removed legacy password helpers (bcrypt, jose)
 
 
 # Authentication Dependency
@@ -72,11 +48,11 @@ def get_current_driver(token: str = Depends(oauth2_scheme), db: Client = Depends
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        payload = jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=["HS256"])
-        driver_id: str = payload.get("sub")
-        if driver_id is None:
+        auth_user = db.auth.get_user(token)
+        if not auth_user or not auth_user.user:
             raise credentials_exception
-    except JWTError:
+        driver_id = auth_user.user.id
+    except Exception:
         raise credentials_exception
 
     # Query driver in Supabase
@@ -95,27 +71,26 @@ def get_current_driver(token: str = Depends(oauth2_scheme), db: Client = Depends
 # API Endpoints
 @router.post("/register", response_model=DriverResponse, status_code=status.HTTP_201_CREATED)
 def register(driver_data: DriverRegister, db: Client = Depends(get_db)):
-    # 1. Check if email already exists
+    # 1. Register with Supabase Auth
     try:
-        existing = db.table("drivers").select("id").eq("email", driver_data.email).execute()
-        if existing.data and len(existing.data) > 0:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Email is already registered"
-            )
-    except HTTPException:
-        raise
+        auth_res = db.auth.sign_up({
+            "email": driver_data.email, 
+            "password": driver_data.password,
+            "options": {"data": {"full_name": driver_data.full_name}}
+        })
+        if not auth_res.user:
+            raise HTTPException(status_code=400, detail="Registration failed in Auth")
+        user_id = auth_res.user.id
     except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Database query failed: {str(e)}"
-        )
+        if "already registered" in str(e).lower() or "User already exists" in str(e):
+             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email is already registered")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Auth failed: {str(e)}")
 
-    # 2. Hash password and insert
-    hashed_pwd = get_password_hash(driver_data.password)
+    # 2. Insert into drivers table
     new_driver = {
+        "id": user_id,
         "email": driver_data.email,
-        "password_hash": hashed_pwd,
+        "password_hash": "managed-by-supabase-auth",
         "full_name": driver_data.full_name
     }
 
@@ -142,39 +117,34 @@ def register(driver_data: DriverRegister, db: Client = Depends(get_db)):
 
 @router.post("/login", response_model=Token)
 def login(login_data: DriverLogin, db: Client = Depends(get_db)):
-    # 1. Lookup driver by email
+    # 1. Sign in with Supabase Auth
     try:
-        res = db.table("drivers").select("*").eq("email", login_data.email).execute()
+        auth_res = db.auth.sign_in_with_password({
+            "email": login_data.email, 
+            "password": login_data.password
+        })
+        if not auth_res.session:
+             raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid credentials",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
     except Exception as e:
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Database query failed: {str(e)}"
-        )
-
-    if not res.data or len(res.data) == 0:
-        raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    driver = res.data[0]
+    # 2. Fetch driver record to get the name
+    driver_res = db.table("drivers").select("full_name").eq("id", auth_res.user.id).execute()
+    d_name = driver_res.data[0]["full_name"] if driver_res.data and len(driver_res.data) > 0 else "Driver"
 
-    # 2. Verify hashed password
-    if not verify_password(login_data.password, driver["password_hash"]):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    # 3. Create access token
-    access_token = create_access_token(data={"sub": driver["id"], "email": driver["email"]})
     return Token(
-        access_token=access_token,
+        access_token=auth_res.session.access_token,
         token_type="bearer",
-        driver_id=driver["id"],
-        full_name=driver["full_name"]
+        driver_id=auth_res.user.id,
+        full_name=d_name
     )
 
 

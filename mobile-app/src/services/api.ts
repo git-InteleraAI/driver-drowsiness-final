@@ -6,8 +6,21 @@
  * lifecycle events, and telemetry ingestion.
  */
 
-// Local development fallback IP (using local computer IP on Wi-Fi network)
-let API_BASE_URL = "http://192.168.1.20:8000/api";
+import { NativeModules } from 'react-native';
+
+// Local development fallback IP
+let API_BASE_URL = "http://192.168.1.51:8000/api";
+
+// Dynamically fetch the local IP of the machine running the Expo server
+if (__DEV__ && NativeModules.SourceCode && NativeModules.SourceCode.scriptURL) {
+  const scriptURL = NativeModules.SourceCode.scriptURL;
+  // scriptURL looks like: "http://192.168.1.51:8081/index.bundle..."
+  const match = scriptURL.match(/^https?:\/\/([^:]+)/);
+  if (match && match[1]) {
+    const localIp = match[1];
+    API_BASE_URL = `http://${localIp}:8000/api`;
+  }
+}
 let jwtToken: string | null = null;
 
 export const setApiBaseUrl = (url: string) => {

@@ -133,9 +133,6 @@ function processFrame(video, frameCanvas, colorMode, brightness) {
     let b = data[i + 2];
 
     // ── CLAHE enhancement (low light only) ──────────────────────────────────
-    // Apply the equalization LUT to each channel independently.
-    // Deriving the LUT from luminance and applying to R,G,B preserves
-    // the original hue ratios while uniformly boosting contrast.
     if (claheTable) {
       r = claheTable[r];
       g = claheTable[g];
@@ -143,9 +140,6 @@ function processFrame(video, frameCanvas, colorMode, brightness) {
     }
 
     // ── Real grayscale conversion (IR camera mode) ───────────────────────────
-    // ITU-R BT.601 luma weighting — same formula as Python's cv2 grayscale.
-    // Setting R=G=B=luma gives MediaPipe a true grayscale image, which is
-    // what an IR camera would naturally output.
     if (isGray) {
       const luma = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
       r = g = b = luma;
@@ -154,7 +148,6 @@ function processFrame(video, frameCanvas, colorMode, brightness) {
     data[i]     = r;
     data[i + 1] = g;
     data[i + 2] = b;
-    // Alpha channel (data[i + 3]) is left unchanged
   }
 
   ctx.putImageData(imageData, 0, 0);
@@ -166,31 +159,27 @@ function processFrame(video, frameCanvas, colorMode, brightness) {
 // ─────────────────────────────────────────────────────────────────────────────
 const Scanner = ({ onMetricsUpdate, colorMode = 'RGB' }) => {
   const videoRef   = useRef(null);
-  const canvasRef  = useRef(null); // Visible HUD overlay canvas
+  const canvasRef  = useRef(null); 
 
-  // Hidden canvases — never mounted to DOM
-  const samplingCanvasRef = useRef(null); // 80×45  — fast brightness sampling
-  const frameCanvasRef    = useRef(null); // 640×480 — full-res frame processing for MediaPipe
+  const samplingCanvasRef = useRef(null); 
+  const frameCanvasRef    = useRef(null); 
 
-  // Refs for values needed inside MediaPipe closures
   const brightnessRef  = useRef(128);
   const colorModeRef   = useRef(colorMode);
 
   const monitorRef = useRef(new StabilityMonitor({ fps: 30 }));
   const [isLoaded, setIsLoaded] = useState(false);
+  const [hasConnectionError, setHasConnectionError] = useState(false); 
 
-  // Keep colorModeRef in sync when prop changes (closure safety)
   useEffect(() => {
     colorModeRef.current = colorMode;
   }, [colorMode]);
 
-  // Stable callback ref — prevents stale closure in MediaPipe callbacks
   const metricsCallback = useRef(onMetricsUpdate);
   useEffect(() => {
     metricsCallback.current = onMetricsUpdate;
   }, [onMetricsUpdate]);
 
-  // Create hidden processing canvases on mount
   useEffect(() => {
     const sampCanvas = document.createElement('canvas');
     sampCanvas.width = 80;
@@ -208,7 +197,19 @@ const Scanner = ({ onMetricsUpdate, colorMode = 'RGB' }) => {
     const Pose     = window.Pose;
     const Camera   = window.Camera;
 
-    if (!FaceMesh || !Pose || !Camera) return;
+    // Failsafe: Check if the CDN libraries loaded properly
+    if (!FaceMesh || !Pose || !Camera) {
+      console.error("MediaPipe libraries failed to load from CDN.");
+      setHasConnectionError(true);
+      return;
+    }
+
+    // Add a 10-second timeout to detect silent initialization failures
+    const loadTimeout = setTimeout(() => {
+      if (!isLoaded) {
+        setHasConnectionError(true);
+      }
+    }, 10000);
 
     const faceMesh = new FaceMesh({
       locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`,
@@ -245,9 +246,7 @@ const Scanner = ({ onMetricsUpdate, colorMode = 'RGB' }) => {
       const canvasCtx = canvasRef.current.getContext('2d');
       canvasCtx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
 
-      // Brightness was computed in onFrame (before MediaPipe call) and stored in ref
       const brightness = brightnessRef.current;
-
       let finalMetrics = {
         ear: 0, mar: 0, posture: null,
         status: 'NO FACE', reason: 'Scanning...', bpm: 0,
@@ -280,10 +279,12 @@ const Scanner = ({ onMetricsUpdate, colorMode = 'RGB' }) => {
         };
 
         drawMinimalHUD(canvasCtx, landmarks, latestPoseLandmarks);
-        if (!isLoaded) setIsLoaded(true);
+        if (!isLoaded) {
+            clearTimeout(loadTimeout);
+            setIsLoaded(true);
+        }
 
       } else {
-        // No face detected — posture-only path
         const posture = computePostureMetrics(latestPoseLandmarks);
 
         if (posture && posture.state !== 'NORMAL') {
@@ -298,7 +299,6 @@ const Scanner = ({ onMetricsUpdate, colorMode = 'RGB' }) => {
             timestamp:   Date.now(),
           };
         } else {
-          // Pure no-face frame — still tick the monitor's grace period counter
           const monitorResult = monitorRef.current.update({ ear: 0, mar: 0, posture: null, brightness });
           finalMetrics = {
             ear: 0, mar: 0, posture: null, brightness,
@@ -323,14 +323,9 @@ const Scanner = ({ onMetricsUpdate, colorMode = 'RGB' }) => {
         frameCount++;
 
         try {
-          // ── Step 1: Compute brightness from the RAW (unprocessed) video frame ──
-          // Must happen BEFORE processing so we know if CLAHE is needed.
           const brightness = computeBrightness(videoRef.current, samplingCanvasRef.current);
-          brightnessRef.current = brightness; // store for use in onResults callback
+          brightnessRef.current = brightness; 
 
-          // ── Step 2: Process the frame ────────────────────────────────────────
-          // Applies CLAHE enhancement (if dark) and/or real grayscale conversion
-          // (if IR camera mode). Returns a canvas with the processed pixels.
           const processedCanvas = processFrame(
             videoRef.current,
             frameCanvasRef.current,
@@ -338,13 +333,8 @@ const Scanner = ({ onMetricsUpdate, colorMode = 'RGB' }) => {
             brightness
           );
 
-          // ── Step 3: Send PROCESSED frame to MediaPipe ────────────────────────
-          // MediaPipe now sees CLAHE-enhanced / real-grayscale pixels instead of
-          // the raw dark/color feed — dramatically improving detection in low light
-          // and on IR cameras.
           await faceMesh.send({ image: processedCanvas });
 
-          // Pose runs every 6th frame to save CPU
           if (isActive && frameCount % 6 === 0) {
             await pose.send({ image: processedCanvas });
           }
@@ -355,19 +345,21 @@ const Scanner = ({ onMetricsUpdate, colorMode = 'RGB' }) => {
       width:  640,
       height: 480,
     });
-    camera.start();
+    
+    // Only attempt start if no connection errors were flagged
+    if (!hasConnectionError) {
+        camera.start();
+    }
 
     return () => {
       isActive = false;
-      camera.stop();
-      faceMesh.close();
-      pose.close();
+      clearTimeout(loadTimeout);
+      if (camera) camera.stop();
+      if (faceMesh) faceMesh.close();
+      if (pose) pose.close();
     };
-  }, []);
+  }, [hasConnectionError]);
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // HUD drawing helpers
-  // ─────────────────────────────────────────────────────────────────────────
   const drawSensingFrame = (ctx) => {
     const size    = 30;
     const padding = 20;
@@ -416,12 +408,6 @@ const Scanner = ({ onMetricsUpdate, colorMode = 'RGB' }) => {
 
   return (
     <div className="relative w-full h-full bg-surface-muted flex items-center justify-center">
-      {/*
-        The video element shows the raw camera feed.
-        In GRAY mode, CSS grayscale is applied for the user's display experience.
-        MediaPipe receives REAL pixel-processed grayscale (via frameCanvasRef) —
-        not this CSS filter — so detection is accurate for IR cameras.
-      */}
       <video
         ref={videoRef}
         className="w-full h-full object-cover scale-x-[-1] opacity-100 transition-all duration-300"
@@ -436,9 +422,20 @@ const Scanner = ({ onMetricsUpdate, colorMode = 'RGB' }) => {
         height={480}
       />
 
-      {!isLoaded && (
-        <div className="absolute inset-0 bg-[#0f0e0d]/80 backdrop-blur-md flex items-center justify-center">
-          <RefreshCw className="w-6 h-6 text-[#c4874a] animate-spin" />
+      {hasConnectionError ? (
+        <div className="absolute inset-0 bg-[#0f0e0d]/90 backdrop-blur-md flex flex-col items-center justify-center text-center p-6">
+          <div className="w-12 h-12 mb-4 rounded-full bg-status-danger/20 flex items-center justify-center">
+             <span className="text-status-danger text-xl font-bold">!</span>
+          </div>
+          <h3 className="text-white font-bold mb-2">Connection Required</h3>
+          <p className="text-text-muted text-sm max-w-xs">
+            The AI vision models failed to load. Please ensure this device is connected to the internet and refresh the page.
+          </p>
+        </div>
+      ) : !isLoaded && (
+        <div className="absolute inset-0 bg-[#0f0e0d]/80 backdrop-blur-md flex flex-col items-center justify-center">
+          <RefreshCw className="w-6 h-6 text-[#c4874a] animate-spin mb-4" />
+          <span className="text-text-muted font-mono text-[10px] tracking-widest uppercase">Initializing AI Core</span>
         </div>
       )}
     </div>

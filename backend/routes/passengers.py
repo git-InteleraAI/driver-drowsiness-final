@@ -8,7 +8,6 @@ from supabase import Client
 
 from database import get_db
 from backend_config import settings
-from routes.auth import get_password_hash, verify_password, create_access_token
 
 router = APIRouter(prefix="/auth/passenger", tags=["Passenger Authentication"])
 
@@ -46,11 +45,11 @@ def get_current_passenger(token: str = Depends(oauth2_scheme), db: Client = Depe
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
-        payload = jwt.decode(token, settings.JWT_SECRET_KEY, algorithms=["HS256"])
-        passenger_id: str = payload.get("sub")
-        if passenger_id is None:
+        auth_user = db.auth.get_user(token)
+        if not auth_user or not auth_user.user:
             raise credentials_exception
-    except JWTError:
+        passenger_id = auth_user.user.id
+    except Exception:
         raise credentials_exception
 
     try:
@@ -67,28 +66,27 @@ def get_current_passenger(token: str = Depends(oauth2_scheme), db: Client = Depe
 
 @router.post("/register", response_model=PassengerResponse, status_code=status.HTTP_201_CREATED)
 def register(data: PassengerRegister, db: Client = Depends(get_db)):
-    # 1. Check if email already exists
+    # 1. Register with Supabase Auth
     try:
-        existing = db.table("passengers").select("id").eq("email", data.email).execute()
-        if existing.data and len(existing.data) > 0:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Email is already registered"
-            )
-    except HTTPException:
-        raise
+        auth_res = db.auth.sign_up({
+            "email": data.email, 
+            "password": data.password,
+            "options": {"data": {"full_name": data.name}}
+        })
+        if not auth_res.user:
+            raise HTTPException(status_code=400, detail="Registration failed in Auth")
+        user_id = auth_res.user.id
     except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Database query failed: {str(e)}"
-        )
+        if "already registered" in str(e).lower() or "User already exists" in str(e):
+             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email is already registered")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Auth failed: {str(e)}")
 
-    # 2. Hash password and insert
-    hashed_pwd = get_password_hash(data.password)
+    # 2. Insert into passengers table
     new_passenger = {
+        "id": user_id,
         "name": data.name,
         "email": data.email,
-        "password_hash": hashed_pwd
+        "password_hash": "managed-by-supabase-auth"
     }
 
     try:
@@ -114,39 +112,34 @@ def register(data: PassengerRegister, db: Client = Depends(get_db)):
 
 @router.post("/login", response_model=Token)
 def login(login_data: PassengerLogin, db: Client = Depends(get_db)):
-    # 1. Lookup passenger by email
+    # 1. Sign in with Supabase Auth
     try:
-        res = db.table("passengers").select("*").eq("email", login_data.email).execute()
+        auth_res = db.auth.sign_in_with_password({
+            "email": login_data.email, 
+            "password": login_data.password
+        })
+        if not auth_res.session:
+             raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid credentials",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
     except Exception as e:
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Database query failed: {str(e)}"
-        )
-
-    if not res.data or len(res.data) == 0:
-        raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    passenger = res.data[0]
+    # 2. Fetch passenger record to get the name
+    passenger_res = db.table("passengers").select("name").eq("id", auth_res.user.id).execute()
+    p_name = passenger_res.data[0]["name"] if passenger_res.data and len(passenger_res.data) > 0 else "Passenger"
 
-    # 2. Verify hashed password
-    if not verify_password(login_data.password, passenger["password_hash"]):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    # 3. Create access token
-    access_token = create_access_token(data={"sub": passenger["id"], "email": passenger["email"]})
     return Token(
-        access_token=access_token,
+        access_token=auth_res.session.access_token,
         token_type="bearer",
-        passenger_id=passenger["id"],
-        name=passenger["name"]
+        passenger_id=auth_res.user.id,
+        name=p_name
     )
 
 

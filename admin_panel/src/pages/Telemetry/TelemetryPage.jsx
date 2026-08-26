@@ -85,24 +85,49 @@ export default function TelemetryPage({ autoRefresh }) {
   const [pageSize, setPageSize] = useState(50);
 
   const loadTelemetry = async () => {
-    const data = await adminApi.fetchTelemetryEvents(10000);
-    setTelemetryData(data);
+    setLoading(true);
+    const offset = (currentPage - 1) * pageSize;
+    let data;
+
+    // Use specific endpoint depending on whether we are filtering/searching
+    if (severityFilter === 'ALL' && !searchQuery.trim()) {
+      data = await adminApi.fetchTelemetryEvents(pageSize, offset);
+    } else {
+      data = await adminApi.fetchAlerts(severityFilter, searchQuery.trim(), pageSize, offset);
+      // Normalize alerts payload to events
+      data.events = data.alerts || []; 
+    }
+    
+    setTelemetryData({
+      totalCount: data.total_count || data.totalCount || 0,
+      highRiskCount: data.high_risk_count || data.highRiskCount || 0,
+      warningCount: data.warning_count || data.warningCount || 0,
+      events: data.events || []
+    });
     setLoading(false);
   };
 
+  // Trigger data load with a debounce for smooth typing
   useEffect(() => {
-    loadTelemetry();
+    const delayDebounceFn = setTimeout(() => {
+      loadTelemetry();
+    }, 400);
 
+    return () => clearTimeout(delayDebounceFn);
+  }, [currentPage, pageSize, severityFilter, searchQuery]);
+
+  // Handle auto-refresh interval
+  useEffect(() => {
     let timer;
     if (autoRefresh) {
       timer = setInterval(() => {
-        adminApi.fetchTelemetryEvents(10000).then(setTelemetryData);
+        loadTelemetry();
       }, 5000);
     }
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [autoRefresh]);
+  }, [autoRefresh, currentPage, pageSize, severityFilter, searchQuery]);
 
   const formatDate = (isoStr) => {
     if (!isoStr) return '-';
@@ -112,26 +137,13 @@ export default function TelemetryPage({ autoRefresh }) {
 
   const { totalCount, highRiskCount, warningCount, events } = telemetryData;
 
-  // Filter events by selected tab & search query
-  const filteredEvents = events.filter((ev) => {
-    if (severityFilter === 'HIGH_RISK' && ev.status !== 'HIGH RISK') return false;
-    if (severityFilter === 'WARNING' && ev.status !== 'WARNING') return false;
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      const reason = (ev.reason || '').toLowerCase();
-      const statusVal = (ev.status || '').toLowerCase();
-      const veh = (ev.driving_sessions?.vehicle_id || '').toLowerCase();
-      const route = (ev.driving_sessions?.trips?.route_name || '').toLowerCase();
-      return reason.includes(q) || statusVal.includes(q) || veh.includes(q) || route.includes(q);
-    }
-    return true;
-  });
-
-  // Pagination calculations
-  const totalPages = Math.ceil(filteredEvents.length / pageSize) || 1;
+  // Pagination calculations based on server counts
+  let activeCount = totalCount;
+  if (severityFilter === 'HIGH_RISK') activeCount = highRiskCount;
+  if (severityFilter === 'WARNING') activeCount = warningCount;
+  
+  const totalPages = Math.max(1, Math.ceil(activeCount / pageSize));
   const startIndex = (currentPage - 1) * pageSize;
-  const currentEvents = filteredEvents.slice(startIndex, startIndex + pageSize);
 
   return (
     <div className="telemetry-container">
@@ -153,7 +165,7 @@ export default function TelemetryPage({ autoRefresh }) {
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
-                setCurrentPage(1);
+                setCurrentPage(1); // Reset to page 1 on new search
               }}
             />
           </div>
@@ -224,7 +236,7 @@ export default function TelemetryPage({ autoRefresh }) {
           <div style={{ padding: '40px', textAlign: 'center', color: 'var(--brand-gray)' }}>
             Loading telemetry & alert events...
           </div>
-        ) : filteredEvents.length === 0 ? (
+        ) : events.length === 0 ? (
           <div style={{ padding: '40px', textAlign: 'center', color: 'var(--brand-gray)' }}>
             No warning or risk events matching criteria.
           </div>
@@ -246,7 +258,7 @@ export default function TelemetryPage({ autoRefresh }) {
                 </tr>
               </thead>
               <tbody>
-                {currentEvents.map((ev) => {
+                {events.map((ev) => {
                   const earVal = ev.ear ?? 0;
                   const marVal = ev.mar ?? 0;
                   const perclosVal = ev.perclos ?? 0;
@@ -322,7 +334,7 @@ export default function TelemetryPage({ autoRefresh }) {
             {/* Pagination Controls Bar */}
             <div className="pagination-bar">
               <div>
-                Showing <strong>{startIndex + 1}</strong> to <strong>{Math.min(startIndex + pageSize, filteredEvents.length)}</strong> of <strong>{filteredEvents.length}</strong> matching events ({totalCount} total in DB)
+                Showing <strong>{events.length > 0 ? startIndex + 1 : 0}</strong> to <strong>{Math.min(startIndex + pageSize, activeCount)}</strong> of <strong>{activeCount}</strong> matching events ({totalCount} total in DB)
               </div>
               <div className="pagination-controls">
                 <button

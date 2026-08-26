@@ -1,65 +1,53 @@
 from typing import Optional, List
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from supabase import Client
 from database import get_db
+from datetime import datetime, timezone
+from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/admin", tags=["Admin Operations"])
 
-def fetch_all_telemetry_events(db: Client, status_filter: Optional[str] = None, max_records: int = 10000) -> List[dict]:
-    """
-    Bypasses PostgREST's 1,000 row payload cap by fetching events in 1,000-row chunks.
-    Superfast execution without initial geocoding overhead.
-    """
-    all_events = []
-    chunk_size = 1000
-    current_offset = 0
-
-    while len(all_events) < max_records:
-        query = db.table("telemetry_events")\
-            .select("*, driving_sessions(vehicle_id, trip_id, trips(route_name))")\
-            .order("timestamp", desc=True)
-
-        if status_filter == "WARNING":
-            query = query.eq("status", "WARNING")
-        elif status_filter == "HIGH_RISK":
-            query = query.eq("status", "HIGH RISK")
-
-        query = query.range(current_offset, current_offset + chunk_size - 1)
-        res = query.execute()
-        chunk = res.data or []
-
-        if not chunk:
-            break
-
-        all_events.extend(chunk)
-
-        if len(chunk) < chunk_size:
-            break
-
-        current_offset += chunk_size
-
-    return all_events
-
-from datetime import datetime
-from pydantic import BaseModel
-
+# ---------------------------------------------------------
+# Stricter Pydantic Validation Models
+# ---------------------------------------------------------
 class TripStatusUpdatePayload(BaseModel):
-    trip_status: str
+    trip_status: str = Field(..., pattern="^(PENDING|ACTIVE|COMPLETED|CANCELLED)$")
 
 class CreateTripPayload(BaseModel):
-    vehicle_id: str
-    route_name: str
-    trip_status: Optional[str] = "PENDING"
+    vehicle_id: str = Field(..., min_length=1)
+    route_name: str = Field(..., min_length=1)
+    trip_status: Optional[str] = Field("PENDING", pattern="^(PENDING|ACTIVE|COMPLETED|CANCELLED)$")
     trip_start_time: Optional[str] = None
 
 class CreatePassengerTicketPayload(BaseModel):
     trip_id: str
-    passenger_name: str
+    passenger_name: str = Field(..., min_length=1)
     pnr_number: Optional[str] = None
     ticket_number: Optional[str] = None
     serial_number: Optional[str] = None
 
-from datetime import datetime, timezone
+# ---------------------------------------------------------
+# Optimized Telemetry Fetcher
+# ---------------------------------------------------------
+def fetch_paginated_telemetry(db: Client, status_filter: Optional[str] = None, limit: int = 1000, offset: int = 0) -> List[dict]:
+    """
+    Fetches events using safe, single-pass pagination instead of a blocking while loop.
+    """
+    query = db.table("telemetry_events")\
+        .select("*, driving_sessions(vehicle_id, trip_id, trips(route_name))")\
+        .order("timestamp", desc=True)
+
+    if status_filter == "WARNING":
+        query = query.eq("status", "WARNING")
+    elif status_filter == "HIGH_RISK":
+        query = query.eq("status", "HIGH RISK")
+
+    # Clamp max limit to 1000 to prevent server memory bloat
+    safe_limit = min(limit, 1000)
+    query = query.range(offset, offset + safe_limit - 1)
+    
+    res = query.execute()
+    return res.data or []
 
 def sync_session_safety_score(db: Client, trip_id: str):
     """
@@ -352,11 +340,12 @@ def get_admin_trip_details(trip_id: str, db: Client = Depends(get_db)):
 
 @router.get("/telemetry")
 def get_admin_telemetry(
-    limit: Optional[int] = 10000,
+    limit: int = Query(1000, le=1000),
+    offset: int = Query(0, ge=0),
     db: Client = Depends(get_db)
 ):
     """
-    Returns full telemetry events log superfast without initial geocoding overhead.
+    Returns paginated telemetry events log.
     """
     try:
         # Exact server-side DB counts
@@ -369,7 +358,7 @@ def get_admin_telemetry(
         warn_res = db.table("telemetry_events").select("id", count="exact").eq("status", "WARNING").execute()
         warning_count = warn_res.count if warn_res.count is not None else 0
 
-        events = fetch_all_telemetry_events(db, max_records=limit or 10000)
+        events = fetch_paginated_telemetry(db, limit=limit, offset=offset)
 
         return {
             "total_count": total_count,
@@ -387,14 +376,14 @@ def get_admin_telemetry(
 def get_admin_alerts(
     severity_filter: Optional[str] = "ALL",
     search: Optional[str] = None,
-    limit: Optional[int] = 10000,
+    limit: int = Query(1000, le=1000),
+    offset: int = Query(0, ge=0),
     db: Client = Depends(get_db)
 ):
     """
     Returns warnings and critical risk events.
     """
     try:
-        # Exact DB totals using count="exact"
         total_res = db.table("telemetry_events").select("id", count="exact").execute()
         total_count = total_res.count if total_res.count is not None else 0
 
@@ -404,7 +393,7 @@ def get_admin_alerts(
         warn_res = db.table("telemetry_events").select("id", count="exact").eq("status", "WARNING").execute()
         warning_count = warn_res.count if warn_res.count is not None else 0
 
-        alerts = fetch_all_telemetry_events(db, status_filter=severity_filter, max_records=limit or 10000)
+        alerts = fetch_paginated_telemetry(db, status_filter=severity_filter, limit=limit, offset=offset)
 
         if search and search.strip():
             q = search.strip().lower()

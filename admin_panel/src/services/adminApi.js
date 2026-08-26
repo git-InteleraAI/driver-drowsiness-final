@@ -10,9 +10,6 @@ import { config } from '../lib/config';
 const API_URL = config.API_BASE_URL;
 
 export const adminApi = {
-  /**
-   * Fetch high-level summary KPIs for Dashboard
-   */
   fetchOverviewStats: async () => {
     try {
       const res = await fetch(`${API_URL}/overview`);
@@ -31,21 +28,13 @@ export const adminApi = {
     } catch (err) {
       console.error('Error fetching admin overview stats:', err);
       return {
-        totalTrips: 0,
-        activeTrips: 0,
-        completedTrips: 0,
-        cancelledTrips: 0,
-        pendingTrips: 0,
-        totalTelemetry: 0,
-        totalWarnings: 0,
-        totalHighRisks: 0
+        totalTrips: 0, activeTrips: 0, completedTrips: 0,
+        cancelledTrips: 0, pendingTrips: 0, totalTelemetry: 0,
+        totalWarnings: 0, totalHighRisks: 0
       };
     }
   },
 
-  /**
-   * Fetch trip records with linked driving sessions
-   */
   fetchTrips: async (statusFilter = 'ALL', searchQuery = '') => {
     try {
       const params = new URLSearchParams();
@@ -61,9 +50,6 @@ export const adminApi = {
     }
   },
 
-  /**
-   * Create a new trip record (PENDING or ACTIVE)
-   */
   createTrip: async (tripData) => {
     try {
       const res = await fetch(`${API_URL}/trips`, {
@@ -79,9 +65,6 @@ export const adminApi = {
     }
   },
 
-  /**
-   * Fetch single trip details along with its session telemetry and passenger details
-   */
   fetchTripDetails: async (tripId) => {
     try {
       const res = await fetch(`${API_URL}/trips/${tripId}`);
@@ -93,9 +76,6 @@ export const adminApi = {
     }
   },
 
-  /**
-   * Update trip status (ACTIVE, COMPLETED, PENDING, CANCELLED)
-   */
   updateTripStatus: async (tripId, tripStatus) => {
     try {
       const res = await fetch(`${API_URL}/trips/${tripId}/status`, {
@@ -112,11 +92,11 @@ export const adminApi = {
   },
 
   /**
-   * Fetch raw telemetry events up to full database volume (10,000 max limit)
+   * Fetch raw telemetry events with server-side pagination
    */
-  fetchTelemetryEvents: async (limit = 10000) => {
+  fetchTelemetryEvents: async (limit = 1000, offset = 0) => {
     try {
-      const res = await fetch(`${API_URL}/telemetry?limit=${limit}`);
+      const res = await fetch(`${API_URL}/telemetry?limit=${limit}&offset=${offset}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       return {
@@ -127,24 +107,20 @@ export const adminApi = {
       };
     } catch (err) {
       console.error('Error fetching telemetry events:', err);
-      return {
-        totalCount: 0,
-        highRiskCount: 0,
-        warningCount: 0,
-        events: []
-      };
+      return { totalCount: 0, highRiskCount: 0, warningCount: 0, events: [] };
     }
   },
 
   /**
-   * Fetch Warnings & High Risk alerts with server-side exact counts up to 10,000 volume
+   * Fetch Warnings & High Risk alerts with server-side exact counts and pagination
    */
-  fetchAlerts: async (severityFilter = 'ALL', searchQuery = '', limit = 10000) => {
+  fetchAlerts: async (severityFilter = 'ALL', searchQuery = '', limit = 1000, offset = 0) => {
     try {
       const params = new URLSearchParams();
       if (severityFilter) params.append('severity_filter', severityFilter);
       if (searchQuery) params.append('search', searchQuery);
       params.append('limit', limit);
+      params.append('offset', offset);
 
       const res = await fetch(`${API_URL}/alerts?${params.toString()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -157,18 +133,10 @@ export const adminApi = {
       };
     } catch (err) {
       console.error('Error fetching alerts:', err);
-      return {
-        totalCount: 0,
-        highRiskCount: 0,
-        warningCount: 0,
-        alerts: []
-      };
+      return { totalCount: 0, highRiskCount: 0, warningCount: 0, alerts: [] };
     }
   },
 
-  /**
-   * Fetch passenger trip manifests & audit session access logs
-   */
   fetchManifestAndAuditLogs: async () => {
     try {
       const res = await fetch(`${API_URL}/manifest`);
@@ -180,9 +148,6 @@ export const adminApi = {
     }
   },
 
-  /**
-   * Create a new passenger ticket record
-   */
   createPassengerTicket: async (ticketData) => {
     try {
       const res = await fetch(`${API_URL}/manifest`, {

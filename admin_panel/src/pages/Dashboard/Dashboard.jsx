@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Bus, CheckCircle2, XCircle, Clock, AlertTriangle, AlertOctagon } from 'lucide-react';
 import StatCard from '../../components/StatCard/StatCard';
 import TripDetailsModal from '../../components/TripDetailsModal/TripDetailsModal';
@@ -20,31 +20,47 @@ export default function Dashboard({ autoRefresh }) {
   const [loading, setLoading] = useState(true);
   const [selectedTrip, setSelectedTrip] = useState(null);
 
-  const loadDashboardData = async () => {
+  // Track the open modal ID to update it silently in the background
+  const selectedTripIdRef = useRef(null);
+  useEffect(() => {
+    selectedTripIdRef.current = selectedTrip?.id || null;
+  }, [selectedTrip]);
+
+  const loadDashboardData = async (isBackground = false) => {
     try {
+      if (!isBackground) setLoading(true);
+
       const overview = await adminApi.fetchOverviewStats();
       setStats(overview);
 
       const trips = await adminApi.fetchTrips('ACTIVE');
       setActiveTripsList(trips);
 
-      const res = await adminApi.fetchAlerts('ALL');
-      const alertList = res.alerts || (Array.isArray(res) ? res : []);
-      setRecentEvents(alertList.slice(0, 5));
+      // Silently update the selected trip if the modal is currently open
+      if (selectedTripIdRef.current) {
+        const updatedTrip = trips.find(t => t.id === selectedTripIdRef.current);
+        if (updatedTrip) setSelectedTrip(updatedTrip);
+      }
+
+      // Heavily optimized: Only fetch exactly the 5 latest events we need
+      const res = await adminApi.fetchAlerts('ALL', '', 5, 0);
+      const alertList = res.alerts || res.events || [];
+      setRecentEvents(alertList);
+
     } catch (err) {
       console.error('Error loading dashboard:', err);
     } finally {
-      setLoading(false);
+      if (!isBackground) setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadDashboardData();
+    loadDashboardData(false);
 
     let timer;
     if (autoRefresh) {
       timer = setInterval(() => {
-        loadDashboardData();
+        loadDashboardData(true);
       }, 5000);
     }
     return () => {
@@ -69,7 +85,7 @@ export default function Dashboard({ autoRefresh }) {
         </div>
       </div>
 
-      {/* Top Metric Cards - Clean Trip Status Breakdown */}
+      {/* Top Metric Cards */}
       <div className="stats-grid">
         <StatCard
           title="Active Trips"
@@ -119,7 +135,11 @@ export default function Dashboard({ autoRefresh }) {
             </span>
           </div>
 
-          {activeTripsList.length === 0 ? (
+          {loading && activeTripsList.length === 0 ? (
+            <div style={{ padding: '24px', textAlign: 'center', color: 'var(--brand-gray)' }}>
+              Loading active trips...
+            </div>
+          ) : activeTripsList.length === 0 ? (
             <div style={{ padding: '24px', textAlign: 'center', color: 'var(--brand-gray)' }}>
               No active trips in progress currently.
             </div>
@@ -169,7 +189,11 @@ export default function Dashboard({ autoRefresh }) {
             </div>
           </div>
 
-          {recentEvents.length === 0 ? (
+          {loading && recentEvents.length === 0 ? (
+            <div style={{ padding: '24px', textAlign: 'center', color: 'var(--brand-gray)' }}>
+              Loading recent events...
+            </div>
+          ) : recentEvents.length === 0 ? (
             <div style={{ padding: '24px', textAlign: 'center', color: 'var(--brand-gray)' }}>
               No recent fatigue alerts recorded.
             </div>

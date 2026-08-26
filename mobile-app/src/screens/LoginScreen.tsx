@@ -21,7 +21,6 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [serverUrl, setServerUrl] = useState(getApiBaseUrl());
 
   const [isRegister, setIsRegister] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -32,12 +31,6 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
   useEffect(() => {
     const checkSessionAndTrip = async () => {
       try {
-        const savedServerUrl = await AsyncStorage.getItem('server_url');
-        if (savedServerUrl) {
-          setServerUrl(savedServerUrl);
-          setApiBaseUrl(savedServerUrl);
-        }
-
         const token = await AsyncStorage.getItem('jwt_token');
         const name = await AsyncStorage.getItem('passenger_name');
 
@@ -94,9 +87,6 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
     setSuccess('');
     setLoading(true);
 
-    // Save backend IP address
-    setApiBaseUrl(serverUrl);
-
     try {
       if (isRegister) {
         await authApi.register(email, password, fullName);
@@ -109,7 +99,6 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
         // Persist session variables in storage
         await AsyncStorage.setItem('jwt_token', res.access_token);
         await AsyncStorage.setItem('passenger_name', res.name);
-        await AsyncStorage.setItem('server_url', serverUrl);
 
         // Clear forms
         setEmail('');
@@ -197,20 +186,6 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
             </View>
 
             <View style={styles.separator} />
-
-            <Text style={styles.sectionLabel}>Backend Server IP</Text>
-            <View style={styles.inputWrapper}>
-              <Server size={16} color={Theme.colors.brandGray} style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="http://10.0.2.2:8000/api"
-                placeholderTextColor={Theme.colors.brandGray}
-                value={serverUrl}
-                onChangeText={setServerUrl}
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-            </View>
 
             <TouchableOpacity style={styles.submitBtn} onPress={handleAuth} disabled={loading}>
               {loading ? (
