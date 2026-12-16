@@ -1,0 +1,54 @@
+.manifest-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.manifest-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.manifest-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--brand-dark-blue);
+}
+
+.tabs-header {
+  display: flex;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 12px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--brand-gray);
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tab-btn.active {
+  background: rgba(11, 126, 82, 0.1);
+  color: var(--brand-emerald);
+  border: 1px solid rgba(11, 126, 82, 0.25);
+}
+
+.manifest-container .data-table th {
+  padding: 10px 12px;
+  font-size: 0.73rem;
+}
+
+.manifest-container .data-table td {
+  padding: 10px 12px;
+  font-size: 0.83rem;
+}
+
