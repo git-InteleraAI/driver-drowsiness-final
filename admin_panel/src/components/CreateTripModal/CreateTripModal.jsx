@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, PlusCircle, Bus, MapPin, Calendar, Clock } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, PlusCircle, Bus, MapPin, Calendar, Clock, Contact } from 'lucide-react';
 import { adminApi } from '../../services/adminApi';
 import './CreateTripModal.css';
 
@@ -8,8 +8,18 @@ export default function CreateTripModal({ onClose, onTripCreated }) {
   const [routeName, setRouteName] = useState('');
   const [status, setStatus] = useState('PENDING');
   const [startTime, setStartTime] = useState(new Date().toISOString().slice(0, 16));
+  const [driverId, setDriverId] = useState('');
+  const [drivers, setDrivers] = useState([]);
+  const [loadingDrivers, setLoadingDrivers] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    adminApi.fetchDrivers().then((data) => {
+      setDrivers(data || []);
+      setLoadingDrivers(false);
+    });
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,17 +37,18 @@ export default function CreateTripModal({ onClose, onTripCreated }) {
       vehicle_id: vehicleId.trim().toUpperCase(),
       route_name: routeName.trim(),
       trip_status: status,
-      trip_start_time: formattedStartTime
+      trip_start_time: formattedStartTime,
+      driver_id: driverId || null
     };
 
     const created = await adminApi.createTrip(payload);
     setSubmitting(false);
 
-    if (created) {
+    if (created && !created.error) {
       if (onTripCreated) onTripCreated(created);
       onClose();
     } else {
-      setErrorMsg('Failed to create trip record. Please try again.');
+      setErrorMsg(created?.error || 'Failed to create trip record. Please try again.');
     }
   };
 
@@ -119,6 +130,32 @@ export default function CreateTripModal({ onClose, onTripCreated }) {
                 required
               />
             </div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">
+              <Contact size={14} color="#059669" /> Assign Driver (Optional)
+            </label>
+            {loadingDrivers ? (
+              <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Loading drivers...</div>
+            ) : drivers.length === 0 ? (
+              <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                No registered drivers found. The trip can still be created and assigned later.
+              </div>
+            ) : (
+              <select
+                className="form-select"
+                value={driverId}
+                onChange={(e) => setDriverId(e.target.value)}
+              >
+                <option value="">Unassigned</option>
+                {drivers.map((d) => (
+                  <option key={d.id} value={d.id} disabled={!!d.active_trip}>
+                    {d.full_name} ({d.email}){d.active_trip ? ` — Busy on ${d.active_trip.vehicle_id}` : ''}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div className="modal-actions">

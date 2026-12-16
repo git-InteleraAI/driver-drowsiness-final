@@ -12,6 +12,7 @@ export default function App() {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [tripsInitialFilter, setTripsInitialFilter] = useState('ALL');
 
   const handleManualRefresh = () => {
     setLoading(true);
@@ -19,18 +20,26 @@ export default function App() {
     setTimeout(() => setLoading(false), 500);
   };
 
+  const handleNavigateToTrips = (statusFilter) => {
+    setTripsInitialFilter(statusFilter || 'ALL');
+    setActiveTab('trips');
+    // Bump refreshKey so TripsPage remounts and picks up the new
+    // initial filter (its statusFilter state only reads the prop on mount).
+    setRefreshKey((prev) => prev + 1);
+  };
+
   const renderActivePage = () => {
     switch (activeTab) {
       case 'dashboard':
-        return <Dashboard key={refreshKey} autoRefresh={autoRefresh} />;
+        return <Dashboard key={refreshKey} autoRefresh={autoRefresh} onNavigateToTrips={handleNavigateToTrips} />;
       case 'trips':
-        return <TripsPage key={refreshKey} autoRefresh={autoRefresh} />;
+        return <TripsPage key={refreshKey} autoRefresh={autoRefresh} initialStatusFilter={tripsInitialFilter} />;
       case 'telemetry':
         return <TelemetryPage key={refreshKey} autoRefresh={autoRefresh} />;
       case 'manifest':
-        return <ManifestPage key={refreshKey} />;
+        return <ManifestPage key={refreshKey} autoRefresh={autoRefresh} />;
       default:
-        return <Dashboard key={refreshKey} autoRefresh={autoRefresh} />;
+        return <Dashboard key={refreshKey} autoRefresh={autoRefresh} onNavigateToTrips={handleNavigateToTrips} />;
     }
   };
 

@@ -6,13 +6,14 @@ import SafetyScoreBadge from '../../components/SafetyScoreBadge/SafetyScoreBadge
 import { adminApi } from '../../services/adminApi';
 import './TripsPage.css';
 
-export default function TripsPage({ autoRefresh }) {
+export default function TripsPage({ autoRefresh, initialStatusFilter }) {
   const [trips, setTrips] = useState([]);
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState(initialStatusFilter || 'ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [selectedTrip, setSelectedTrip] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const loadTrips = async () => {
     setLoading(true);
@@ -45,15 +46,25 @@ export default function TripsPage({ autoRefresh }) {
   const handleEndTrip = async (e, tripId) => {
     e.stopPropagation();
     if (!window.confirm('Are you sure you want to mark this trip as COMPLETED?')) return;
+    setErrorMsg('');
     const res = await adminApi.updateTripStatus(tripId, 'COMPLETED');
-    if (res) loadTrips();
+    if (res && !res.error) {
+      loadTrips();
+    } else {
+      setErrorMsg(res?.error || 'Failed to end trip. Please try again.');
+    }
   };
 
   const handleCancelTrip = async (e, tripId) => {
     e.stopPropagation();
     if (!window.confirm('Are you sure you want to CANCEL this trip?')) return;
+    setErrorMsg('');
     const res = await adminApi.updateTripStatus(tripId, 'CANCELLED');
-    if (res) loadTrips();
+    if (res && !res.error) {
+      loadTrips();
+    } else {
+      setErrorMsg(res?.error || 'Failed to cancel trip. Please try again.');
+    }
   };
 
   const formatDate = (isoStr) => {
@@ -73,6 +84,20 @@ export default function TripsPage({ autoRefresh }) {
 
   return (
     <div className="trips-container">
+      {errorMsg && (
+        <div
+          className="form-error-alert"
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}
+        >
+          <span>{errorMsg}</span>
+          <button
+            onClick={() => setErrorMsg('')}
+            style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontWeight: '700', fontSize: '0.9rem' }}
+          >
+            ✕
+          </button>
+        </div>
+      )}
       <div className="trips-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h2 className="trips-title">Trip Records Database</h2>
@@ -145,6 +170,7 @@ export default function TripsPage({ autoRefresh }) {
               <tr>
                 <th>Vehicle ID</th>
                 <th>Route Name</th>
+                <th>Driver</th>
                 <th>Status</th>
                 <th>Start Time</th>
                 <th>End Time</th>
@@ -173,6 +199,13 @@ export default function TripsPage({ autoRefresh }) {
                       </strong>
                     </td>
                     <td>{t.route_name}</td>
+                    <td>
+                      {t.drivers?.full_name ? (
+                        t.drivers.full_name
+                      ) : (
+                        <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '0.8rem' }}>Unassigned</span>
+                      )}
+                    </td>
                     <td>
                       <span className={`badge ${getBadgeClass(t.trip_status)}`}>
                         {t.trip_status}

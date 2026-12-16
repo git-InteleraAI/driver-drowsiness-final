@@ -1,66 +1,74 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Bus, CheckCircle2, XCircle, Clock, AlertTriangle, AlertOctagon } from 'lucide-react';
+import { Bus, CheckCircle2, XCircle, Clock, AlertTriangle } from 'lucide-react';
 import StatCard from '../../components/StatCard/StatCard';
 import TripDetailsModal from '../../components/TripDetailsModal/TripDetailsModal';
 import SafetyScoreBadge from '../../components/SafetyScoreBadge/SafetyScoreBadge';
 import { adminApi } from '../../services/adminApi';
 import './Dashboard.css';
 
-export default function Dashboard({ autoRefresh }) {
-  const [stats, setStats] = useState({
-    totalTrips: 0,
-    activeTrips: 0,
-    completedTrips: 0,
-    cancelledTrips: 0,
-    pendingTrips: 0
-  });
+// Helper to pull cached data instantly on remounts
+const getCachedState = (key, defaultState) => {
+  try {
+    const cached = sessionStorage.getItem(key);
+    return cached ? JSON.parse(cached) : defaultState;
+  } catch {
+    return defaultState;
+  }
+};
 
-  const [activeTripsList, setActiveTripsList] = useState([]);
-  const [recentEvents, setRecentEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function Dashboard({ autoRefresh, onNavigateToTrips }) {
+  // Initialize state from sessionStorage if available to prevent flickering
+  const [stats, setStats] = useState(() => getCachedState('drivko_stats', {
+    totalTrips: 0, activeTrips: 0, completedTrips: 0, cancelledTrips: 0, pendingTrips: 0
+  }));
+  const [activeTripsList, setActiveTripsList] = useState(() => getCachedState('drivko_trips', []));
+  const [recentEvents, setRecentEvents] = useState(() => getCachedState('drivko_events', []));
+  
+  // If we already have cached stats, skip the "hyphen" initial load state entirely
+  const [isInitialLoad, setIsInitialLoad] = useState(() => !sessionStorage.getItem('drivko_stats'));
   const [selectedTrip, setSelectedTrip] = useState(null);
 
-  // Track the open modal ID to update it silently in the background
-  const selectedTripIdRef = useRef(null);
-  useEffect(() => {
-    selectedTripIdRef.current = selectedTrip?.id || null;
-  }, [selectedTrip]);
+  const requestIdRef = useRef(0);
 
-  const loadDashboardData = async (isBackground = false) => {
+  const loadDashboardData = async () => {
+    const requestId = ++requestIdRef.current;
     try {
-      if (!isBackground) setLoading(true);
-
+      // FETCH SEQUENTIALLY to prevent Windows backend socket exhaustion (WinError 10035)
       const overview = await adminApi.fetchOverviewStats();
-      setStats(overview);
-
       const trips = await adminApi.fetchTrips('ACTIVE');
-      setActiveTripsList(trips);
+      const res = await adminApi.fetchAlerts('ALL', '', 5); 
+      
+      if (requestId !== requestIdRef.current) return; 
 
-      // Silently update the selected trip if the modal is currently open
-      if (selectedTripIdRef.current) {
-        const updatedTrip = trips.find(t => t.id === selectedTripIdRef.current);
-        if (updatedTrip) setSelectedTrip(updatedTrip);
+      if (overview) {
+        setStats(overview);
+        sessionStorage.setItem('drivko_stats', JSON.stringify(overview));
       }
-
-      // Heavily optimized: Only fetch exactly the 5 latest events we need
-      const res = await adminApi.fetchAlerts('ALL', '', 5, 0);
-      const alertList = res.alerts || res.events || [];
-      setRecentEvents(alertList);
-
+      if (trips) {
+        setActiveTripsList(trips);
+        sessionStorage.setItem('drivko_trips', JSON.stringify(trips));
+      }
+      if (res) {
+        const alertList = res.alerts || (Array.isArray(res) ? res : []);
+        setRecentEvents(alertList);
+        sessionStorage.setItem('drivko_events', JSON.stringify(alertList));
+      }
     } catch (err) {
       console.error('Error loading dashboard:', err);
     } finally {
-      if (!isBackground) setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setIsInitialLoad(false); 
+      }
     }
   };
 
   useEffect(() => {
-    loadDashboardData(false);
+    loadDashboardData();
 
     let timer;
     if (autoRefresh) {
       timer = setInterval(() => {
-        loadDashboardData(true);
+        loadDashboardData();
       }, 5000);
     }
     return () => {
@@ -85,59 +93,60 @@ export default function Dashboard({ autoRefresh }) {
         </div>
       </div>
 
-      {/* Top Metric Cards */}
       <div className="stats-grid">
         <StatCard
           title="Active Trips"
-          value={stats.activeTrips}
+          value={isInitialLoad ? '—' : stats.activeTrips}
           subtitle="Currently on route"
           icon={Bus}
           color="#0b7e52"
           bgLight="rgba(11, 126, 82, 0.12)"
+          onClick={() => onNavigateToTrips && onNavigateToTrips('ACTIVE')}
         />
         <StatCard
           title="Completed Trips"
-          value={stats.completedTrips}
+          value={isInitialLoad ? '—' : stats.completedTrips}
           subtitle="Successfully arrived"
           icon={CheckCircle2}
           color="#539077"
           bgLight="rgba(83, 144, 119, 0.12)"
+          onClick={() => onNavigateToTrips && onNavigateToTrips('COMPLETED')}
         />
         <StatCard
           title="Cancelled Trips"
-          value={stats.cancelledTrips}
+          value={isInitialLoad ? '—' : stats.cancelledTrips}
           subtitle="Trip status cancelled"
           icon={XCircle}
           color="#dc2626"
           bgLight="rgba(220, 38, 38, 0.12)"
+          onClick={() => onNavigateToTrips && onNavigateToTrips('CANCELLED')}
         />
         <StatCard
           title="Total Trips"
-          value={stats.totalTrips}
-          subtitle={`${stats.pendingTrips} pending scheduled`}
+          value={isInitialLoad ? '—' : stats.totalTrips}
+          subtitle={isInitialLoad ? '' : `${stats.pendingTrips} pending scheduled`}
           icon={Clock}
           color="#061e37"
           bgLight="rgba(6, 30, 55, 0.08)"
+          onClick={() => onNavigateToTrips && onNavigateToTrips('ALL')}
         />
       </div>
 
-      {/* Main Grid: Active Trips Cards + Recent Alert Stream */}
       <div className="dashboard-grid-2col">
-        {/* Active Trips Card */}
         <div className="card-panel">
           <div className="panel-header">
             <div className="panel-title">
               <Bus size={20} color="#0b7e52" />
-              Live Active Trips ({activeTripsList.length})
+              Live Active Trips {isInitialLoad ? '' : `(${activeTripsList.length})`}
             </div>
             <span className="badge badge-safe">
               <span className="pulse-dot"></span> Active Now
             </span>
           </div>
 
-          {loading && activeTripsList.length === 0 ? (
+          {isInitialLoad ? (
             <div style={{ padding: '24px', textAlign: 'center', color: 'var(--brand-gray)' }}>
-              Loading active trips...
+              Loading live trips...
             </div>
           ) : activeTripsList.length === 0 ? (
             <div style={{ padding: '24px', textAlign: 'center', color: 'var(--brand-gray)' }}>
@@ -180,7 +189,6 @@ export default function Dashboard({ autoRefresh }) {
           )}
         </div>
 
-        {/* Recent Alerts Feed */}
         <div className="card-panel">
           <div className="panel-header">
             <div className="panel-title">
@@ -189,9 +197,9 @@ export default function Dashboard({ autoRefresh }) {
             </div>
           </div>
 
-          {loading && recentEvents.length === 0 ? (
+          {isInitialLoad ? (
             <div style={{ padding: '24px', textAlign: 'center', color: 'var(--brand-gray)' }}>
-              Loading recent events...
+              Loading recent alerts...
             </div>
           ) : recentEvents.length === 0 ? (
             <div style={{ padding: '24px', textAlign: 'center', color: 'var(--brand-gray)' }}>

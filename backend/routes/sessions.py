@@ -7,7 +7,7 @@ from supabase import Client
 import os
 import sys
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-detector_root = os.path.join(project_root, "drowsiness-detector")
+detector_root = os.path.join(project_root, "drowsiness-detector-upd")
 if detector_root not in sys.path:
     sys.path.append(detector_root)
 

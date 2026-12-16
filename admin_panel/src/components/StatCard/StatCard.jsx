@@ -1,9 +1,14 @@
 import React from 'react';
 import './StatCard.css';
 
-export default function StatCard({ title, value, subtitle, icon: Icon, color = '#3b82f6', bgLight = 'rgba(59, 130, 246, 0.12)' }) {
+export default function StatCard({ title, value, subtitle, icon: Icon, color = '#3b82f6', bgLight = 'rgba(59, 130, 246, 0.12)', onClick }) {
   return (
-    <div className="stat-card">
+    <div
+      className={`stat-card${onClick ? ' stat-card-clickable' : ''}`}
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+    >
       <div className="stat-icon-wrapper" style={{ backgroundColor: bgLight, color: color }}>
         {Icon && <Icon size={26} />}
       </div>

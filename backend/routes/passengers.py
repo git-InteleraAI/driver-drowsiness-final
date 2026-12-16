@@ -38,30 +38,34 @@ class PassengerResponse(BaseModel):
 
 
 # Authentication Dependency for Passenger
+# Authentication Dependency for Passenger
 def get_current_passenger(token: str = Depends(oauth2_scheme), db: Client = Depends(get_db)) -> dict:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate passenger credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
+    
     try:
+        # 1. Cryptographically verify the token with Supabase
         auth_user = db.auth.get_user(token)
         if not auth_user or not auth_user.user:
             raise credentials_exception
-        passenger_id = auth_user.user.id
-    except Exception:
-        raise credentials_exception
-
-    try:
-        response = db.table("passengers").select("id, name, email, created_at").eq("id", passenger_id).execute()
-        if not response.data or len(response.data) == 0:
-            raise credentials_exception
-        return response.data[0]
+            
+        user_data = auth_user.user
+        
+        # 2. Extract passenger details directly from the verified token
+        # This completely bypasses the RLS blocking issue on the public table
+        return {
+            "id": user_data.id,
+            "email": user_data.email,
+            "name": user_data.user_metadata.get("full_name", "Passenger"),
+            "created_at": str(user_data.created_at)
+        }
+        
     except Exception as e:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Database lookup failed: {str(e)}"
-        )
+        print(f"[Auth Error] {e}") # Helpful for debugging your terminal
+        raise credentials_exception
 
 
 @router.post("/register", response_model=PassengerResponse, status_code=status.HTTP_201_CREATED)

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Bus, Users, Activity, AlertTriangle } from 'lucide-react';
+import { X, Bus, Users, Activity, AlertTriangle, Contact } from 'lucide-react';
 import { adminApi } from '../../services/adminApi';
 import SafetyScoreBadge from '../SafetyScoreBadge/SafetyScoreBadge';
 import AlertRateBadge from '../MetricsBadges/AlertRateBadge';
@@ -10,35 +10,65 @@ export default function TripDetailsModal({ trip, onClose }) {
   const [loading, setLoading] = useState(true);
   const [details, setDetails] = useState(null);
   const [currentStatus, setCurrentStatus] = useState(trip?.trip_status || 'ACTIVE');
+  const [drivers, setDrivers] = useState([]);
+  const [driverSelectValue, setDriverSelectValue] = useState('');
+  const [savingDriver, setSavingDriver] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
     if (trip && trip.id) {
       setCurrentStatus(trip.trip_status || 'ACTIVE');
+      setErrorMsg('');
       setLoading(true);
       adminApi.fetchTripDetails(trip.id).then((res) => {
         setDetails(res);
+        setDriverSelectValue(res?.trip?.driver_id || '');
         setLoading(false);
       });
+      adminApi.fetchDrivers().then((data) => setDrivers(data || []));
     }
-  }, [trip]);
+  }, [trip?.id]);
+
+  const handleAssignDriver = async () => {
+    if (!trip || !trip.id) return;
+    setErrorMsg('');
+    setSavingDriver(true);
+    const res = await adminApi.assignDriverToTrip(trip.id, driverSelectValue || null);
+    if (res && !res.error) {
+      const refreshed = await adminApi.fetchTripDetails(trip.id);
+      setDetails(refreshed);
+    } else {
+      setErrorMsg(res?.error || 'Failed to assign driver. Please try again.');
+      // Revert the dropdown to the last confirmed value since the save failed.
+      setDriverSelectValue(details?.trip?.driver_id || '');
+    }
+    setSavingDriver(false);
+  };
 
   const handleMarkCompleted = async () => {
     if (!trip || !trip.id) return;
+    if (!window.confirm('Are you sure you want to mark this trip as COMPLETED?')) return;
+    setErrorMsg('');
     const res = await adminApi.updateTripStatus(trip.id, 'COMPLETED');
-    if (res) {
+    if (res && !res.error) {
       setCurrentStatus('COMPLETED');
       trip.trip_status = 'COMPLETED';
       if (res.trip_end_time) trip.trip_end_time = res.trip_end_time;
+    } else {
+      setErrorMsg(res?.error || 'Failed to end trip. Please try again.');
     }
   };
 
   const handleCancelTrip = async () => {
     if (!trip || !trip.id) return;
     if (!window.confirm('Are you sure you want to cancel this trip?')) return;
+    setErrorMsg('');
     const res = await adminApi.updateTripStatus(trip.id, 'CANCELLED');
-    if (res) {
+    if (res && !res.error) {
       setCurrentStatus('CANCELLED');
       trip.trip_status = 'CANCELLED';
+    } else {
+      setErrorMsg(res?.error || 'Failed to cancel trip. Please try again.');
     }
   };
 
@@ -73,6 +103,11 @@ export default function TripDetailsModal({ trip, onClose }) {
         </div>
 
         <div className="modal-body">
+          {errorMsg && (
+            <div className="form-error-alert" style={{ marginBottom: '4px' }}>
+              {errorMsg}
+            </div>
+          )}
           {/* Trip Summary Card */}
           <div className="details-grid">
             <div className="detail-item">
@@ -128,6 +163,46 @@ export default function TripDetailsModal({ trip, onClose }) {
             <div className="detail-item">
               <span className="detail-label">Created At</span>
               <span className="detail-value">{formatDate(trip.created_at)}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label">
+                <Contact size={13} style={{ verticalAlign: 'middle', marginRight: '4px' }} />
+                Assigned Driver
+              </span>
+              <span className="detail-value" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <select
+                  className="form-select"
+                  style={{ padding: '4px 8px', fontSize: '0.8rem', maxWidth: '220px' }}
+                  value={driverSelectValue}
+                  onChange={(e) => setDriverSelectValue(e.target.value)}
+                >
+                  <option value="">Unassigned</option>
+                  {drivers.map((d) => {
+                    const busyElsewhere = d.active_trip && d.active_trip.id !== trip.id;
+                    return (
+                      <option key={d.id} value={d.id} disabled={!!busyElsewhere}>
+                        {d.full_name}{busyElsewhere ? ` — Busy (${d.active_trip.vehicle_id})` : ''}
+                      </option>
+                    );
+                  })}
+                </select>
+                <button
+                  onClick={handleAssignDriver}
+                  disabled={savingDriver || driverSelectValue === (details?.trip?.driver_id || '')}
+                  style={{
+                    padding: '3px 10px',
+                    fontSize: '0.75rem',
+                    borderRadius: '4px',
+                    border: '1px solid #3b82f6',
+                    background: 'rgba(59, 130, 246, 0.1)',
+                    color: '#3b82f6',
+                    cursor: 'pointer',
+                    fontWeight: '600'
+                  }}
+                >
+                  {savingDriver ? 'Saving...' : 'Save'}
+                </button>
+              </span>
             </div>
           </div>
 

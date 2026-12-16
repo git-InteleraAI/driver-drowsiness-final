@@ -88,7 +88,7 @@ export default function AddPassengerTicketModal({ onClose, onTicketCreated }) {
             <input
               type="text"
               className="form-input"
-              placeholder="e.g. John Doe / Vijay Durga"
+              placeholder="e.g. John Doe / Mike"
               value={passengerName}
               onChange={(e) => setPassengerName(e.target.value)}
               required

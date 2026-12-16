@@ -1,0 +1,13 @@
+opencv-python
+mediapipe>=0.10.30
+numpy
+pygame-ce
+fastapi
+uvicorn[standard]
+pydantic[email]
+pydantic-settings
+supabase
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+requests>=2.31.0

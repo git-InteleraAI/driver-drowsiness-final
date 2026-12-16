@@ -1,0 +1,3013 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+public/
+  favicon.svg
+  icons.svg
+src/
+  assets/
+    hero.png
+    react.svg
+    vite.svg
+  components/
+    Camera.css
+    Camera.jsx
+  App.css
+  App.jsx
+  Dashboard.jsx
+  index.css
+  main.jsx
+.gitignore
+eslint.config.js
+index.html
+package.json
+README.md
+vite.config.js
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="public/favicon.svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="46" fill="none" viewBox="0 0 48 46"><path fill="#863bff" d="M25.946 44.938c-.664.845-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.287c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.497 0-3.578-1.842-3.578H1.237c-.92 0-1.456-1.04-.92-1.788L10.013.474c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.579 1.842 3.579h11.377c.943 0 1.473 1.088.89 1.83L25.947 44.94z" style="fill:#863bff;fill:color(display-p3 .5252 .23 1);fill-opacity:1"/><mask id="a" width="48" height="46" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path fill="#000" d="M25.842 44.938c-.664.844-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.183c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.498 0-3.579-1.842-3.579H1.133c-.92 0-1.456-1.04-.92-1.787L9.91.473c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.578 1.842 3.578h11.377c.943 0 1.473 1.088.89 1.832L25.843 44.94z" style="fill:#000;fill-opacity:1"/></mask><g mask="url(#a)"><g filter="url(#b)"><ellipse cx="5.508" cy="14.704" fill="#ede6ff" rx="5.508" ry="14.704" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -4.47 31.516)"/></g><g filter="url(#c)"><ellipse cx="10.399" cy="29.851" fill="#ede6ff" rx="10.399" ry="29.851" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -39.328 7.883)"/></g><g filter="url(#d)"><ellipse cx="5.508" cy="30.487" fill="#7e14ff" rx="5.508" ry="30.487" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.814 -25.913 -14.639)scale(1 -1)"/></g><g filter="url(#e)"><ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.814 -32.644 -3.334)scale(1 -1)"/></g><g filter="url(#f)"><ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -34.34 30.47)"/></g><g filter="url(#g)"><ellipse cx="14.072" cy="22.078" fill="#ede6ff" rx="14.072" ry="22.078" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="rotate(93.35 24.506 48.493)scale(-1 1)"/></g><g filter="url(#h)"><ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.009 28.708 47.59)scale(-1 1)"/></g><g filter="url(#i)"><ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.009 28.708 47.59)scale(-1 1)"/></g><g filter="url(#j)"><ellipse cx=".387" cy="8.972" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(39.51 .387 8.972)"/></g><g filter="url(#k)"><ellipse cx="47.523" cy="-6.092" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 47.523 -6.092)"/></g><g filter="url(#l)"><ellipse cx="41.412" cy="6.333" fill="#47bfff" rx="5.971" ry="9.665" style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1" transform="rotate(37.892 41.412 6.333)"/></g><g filter="url(#m)"><ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 -1.88 38.332)"/></g><g filter="url(#n)"><ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 -1.88 38.332)"/></g><g filter="url(#o)"><ellipse cx="35.651" cy="29.907" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 35.651 29.907)"/></g><g filter="url(#p)"><ellipse cx="38.418" cy="32.4" fill="#47bfff" rx="5.971" ry="15.297" style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1" transform="rotate(37.892 38.418 32.4)"/></g></g><defs><filter id="b" width="60.045" height="41.654" x="-19.77" y="16.149" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="c" width="90.34" height="51.437" x="-54.613" y="-7.533" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="d" width="79.355" height="29.4" x="-49.64" y="2.03" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="e" width="79.579" height="29.4" x="-45.045" y="20.029" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="f" width="79.579" height="29.4" x="-43.513" y="21.178" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="g" width="74.749" height="58.852" x="15.756" y="-17.901" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="h" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="i" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="j" width="56.045" height="63.649" x="-27.636" y="-22.853" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="k" width="54.814" height="64.646" x="20.116" y="-38.415" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="l" width="33.541" height="35.313" x="24.641" y="-11.323" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="m" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="n" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="o" width="54.814" height="64.646" x="8.244" y="-2.416" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="p" width="39.409" height="43.623" x="18.713" y="10.588" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter></defs></svg>
+</file>
+
+<file path="public/icons.svg">
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="bluesky-icon" viewBox="0 0 16 17">
+    <g clip-path="url(#bluesky-clip)"><path fill="#08060d" d="M7.75 7.735c-.693-1.348-2.58-3.86-4.334-5.097-1.68-1.187-2.32-.981-2.74-.79C.188 2.065.1 2.812.1 3.251s.241 3.602.398 4.13c.52 1.744 2.367 2.333 4.07 2.145-2.495.37-4.71 1.278-1.805 4.512 3.196 3.309 4.38-.71 4.987-2.746.608 2.036 1.307 5.91 4.93 2.746 2.72-2.746.747-4.143-1.747-4.512 1.702.189 3.55-.4 4.07-2.145.156-.528.397-3.691.397-4.13s-.088-1.186-.575-1.406c-.42-.19-1.06-.395-2.741.79-1.755 1.24-3.64 3.752-4.334 5.099"/></g>
+    <defs><clipPath id="bluesky-clip"><path fill="#fff" d="M.1.85h15.3v15.3H.1z"/></clipPath></defs>
+  </symbol>
+  <symbol id="discord-icon" viewBox="0 0 20 19">
+    <path fill="#08060d" d="M16.224 3.768a14.5 14.5 0 0 0-3.67-1.153c-.158.286-.343.67-.47.976a13.5 13.5 0 0 0-4.067 0c-.128-.306-.317-.69-.476-.976A14.4 14.4 0 0 0 3.868 3.77C1.546 7.28.916 10.703 1.231 14.077a14.7 14.7 0 0 0 4.5 2.306q.545-.748.965-1.587a9.5 9.5 0 0 1-1.518-.74q.191-.14.372-.293c2.927 1.369 6.107 1.369 8.999 0q.183.152.372.294-.723.437-1.52.74.418.838.963 1.588a14.6 14.6 0 0 0 4.504-2.308c.37-3.911-.63-7.302-2.644-10.309m-9.13 8.234c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.894 0 1.614.82 1.599 1.82.001 1-.705 1.82-1.6 1.82m5.91 0c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.893 0 1.614.82 1.599 1.82 0 1-.706 1.82-1.6 1.82"/>
+  </symbol>
+  <symbol id="documentation-icon" viewBox="0 0 21 20">
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="m15.5 13.333 1.533 1.322c.645.555.967.833.967 1.178s-.322.623-.967 1.179L15.5 18.333m-3.333-5-1.534 1.322c-.644.555-.966.833-.966 1.178s.322.623.966 1.179l1.534 1.321"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M17.167 10.836v-4.32c0-1.41 0-2.117-.224-2.68-.359-.906-1.118-1.621-2.08-1.96-.599-.21-1.349-.21-2.848-.21-2.623 0-3.935 0-4.983.369-1.684.591-3.013 1.842-3.641 3.428C3 6.449 3 7.684 3 10.154v2.122c0 2.558 0 3.838.706 4.726q.306.383.713.671c.76.536 1.79.64 3.581.66"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M3 10a2.78 2.78 0 0 1 2.778-2.778c.555 0 1.209.097 1.748-.047.48-.129.854-.503.982-.982.145-.54.048-1.194.048-1.749a2.78 2.78 0 0 1 2.777-2.777"/>
+  </symbol>
+  <symbol id="github-icon" viewBox="0 0 19 19">
+    <path fill="#08060d" fill-rule="evenodd" d="M9.356 1.85C5.05 1.85 1.57 5.356 1.57 9.694a7.84 7.84 0 0 0 5.324 7.44c.387.079.528-.168.528-.376 0-.182-.013-.805-.013-1.454-2.165.467-2.616-.935-2.616-.935-.349-.91-.864-1.143-.864-1.143-.71-.48.051-.48.051-.48.787.051 1.2.805 1.2.805.695 1.194 1.817.857 2.268.649.064-.507.27-.857.49-1.052-1.728-.182-3.545-.857-3.545-3.87 0-.857.31-1.558.8-2.104-.078-.195-.349-1 .077-2.078 0 0 .657-.208 2.14.805a7.5 7.5 0 0 1 1.946-.26c.657 0 1.328.092 1.946.26 1.483-1.013 2.14-.805 2.14-.805.426 1.078.155 1.883.078 2.078.502.546.799 1.247.799 2.104 0 3.013-1.818 3.675-3.558 3.87.284.247.528.714.528 1.454 0 1.052-.012 1.896-.012 2.156 0 .208.142.455.528.377a7.84 7.84 0 0 0 5.324-7.441c.013-4.338-3.48-7.844-7.773-7.844" clip-rule="evenodd"/>
+  </symbol>
+  <symbol id="social-icon" viewBox="0 0 20 20">
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M12.5 6.667a4.167 4.167 0 1 0-8.334 0 4.167 4.167 0 0 0 8.334 0"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M2.5 16.667a5.833 5.833 0 0 1 8.75-5.053m3.837.474.513 1.035c.07.144.257.282.414.309l.93.155c.596.1.736.536.307.965l-.723.73a.64.64 0 0 0-.152.531l.207.903c.164.715-.213.991-.84.618l-.872-.52a.63.63 0 0 0-.577 0l-.872.52c-.624.373-1.003.094-.84-.618l.207-.903a.64.64 0 0 0-.152-.532l-.723-.729c-.426-.43-.289-.864.306-.964l.93-.156a.64.64 0 0 0 .412-.31l.513-1.034c.28-.562.735-.562 1.012 0"/>
+  </symbol>
+  <symbol id="x-icon" viewBox="0 0 19 19">
+    <path fill="#08060d" fill-rule="evenodd" d="M1.893 1.98c.052.072 1.245 1.769 2.653 3.77l2.892 4.114c.183.261.333.48.333.486s-.068.089-.152.183l-.522.593-.765.867-3.597 4.087c-.375.426-.734.834-.798.905a1 1 0 0 0-.118.148c0 .01.236.017.664.017h.663l.729-.83c.4-.457.796-.906.879-.999a692 692 0 0 0 1.794-2.038c.034-.037.301-.34.594-.675l.551-.624.345-.392a7 7 0 0 1 .34-.374c.006 0 .93 1.306 2.052 2.903l2.084 2.965.045.063h2.275c1.87 0 2.273-.003 2.266-.021-.008-.02-1.098-1.572-3.894-5.547-2.013-2.862-2.28-3.246-2.273-3.266.008-.019.282-.332 2.085-2.38l2-2.274 1.567-1.782c.022-.028-.016-.03-.65-.03h-.674l-.3.342a871 871 0 0 1-1.782 2.025c-.067.075-.405.458-.75.852a100 100 0 0 1-.803.91c-.148.172-.299.344-.99 1.127-.304.343-.32.358-.345.327-.015-.019-.904-1.282-1.976-2.808L6.365 1.85H1.8zm1.782.91 8.078 11.294c.772 1.08 1.413 1.973 1.425 1.984.016.017.241.02 1.05.017l1.03-.004-2.694-3.766L7.796 5.75 5.722 2.852l-1.039-.004-1.039-.004z" clip-rule="evenodd"/>
+  </symbol>
+</svg>
+</file>
+
+<file path="src/assets/react.svg">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="iconify iconify--logos" width="35.93" height="32" preserveAspectRatio="xMidYMid meet" viewBox="0 0 256 228"><path fill="#00D8FF" d="M210.483 73.824a171.49 171.49 0 0 0-8.24-2.597c.465-1.9.893-3.777 1.273-5.621c6.238-30.281 2.16-54.676-11.769-62.708c-13.355-7.7-35.196.329-57.254 19.526a171.23 171.23 0 0 0-6.375 5.848a155.866 155.866 0 0 0-4.241-3.917C100.759 3.829 77.587-4.822 63.673 3.233C50.33 10.957 46.379 33.89 51.995 62.588a170.974 170.974 0 0 0 1.892 8.48c-3.28.932-6.445 1.924-9.474 2.98C17.309 83.498 0 98.307 0 113.668c0 15.865 18.582 31.778 46.812 41.427a145.52 145.52 0 0 0 6.921 2.165a167.467 167.467 0 0 0-2.01 9.138c-5.354 28.2-1.173 50.591 12.134 58.266c13.744 7.926 36.812-.22 59.273-19.855a145.567 145.567 0 0 0 5.342-4.923a168.064 168.064 0 0 0 6.92 6.314c21.758 18.722 43.246 26.282 56.54 18.586c13.731-7.949 18.194-32.003 12.4-61.268a145.016 145.016 0 0 0-1.535-6.842c1.62-.48 3.21-.974 4.76-1.488c29.348-9.723 48.443-25.443 48.443-41.52c0-15.417-17.868-30.326-45.517-39.844Zm-6.365 70.984c-1.4.463-2.836.91-4.3 1.345c-3.24-10.257-7.612-21.163-12.963-32.432c5.106-11 9.31-21.767 12.459-31.957c2.619.758 5.16 1.557 7.61 2.4c23.69 8.156 38.14 20.213 38.14 29.504c0 9.896-15.606 22.743-40.946 31.14Zm-10.514 20.834c2.562 12.94 2.927 24.64 1.23 33.787c-1.524 8.219-4.59 13.698-8.382 15.893c-8.067 4.67-25.32-1.4-43.927-17.412a156.726 156.726 0 0 1-6.437-5.87c7.214-7.889 14.423-17.06 21.459-27.246c12.376-1.098 24.068-2.894 34.671-5.345a134.17 134.17 0 0 1 1.386 6.193ZM87.276 214.515c-7.882 2.783-14.16 2.863-17.955.675c-8.075-4.657-11.432-22.636-6.853-46.752a156.923 156.923 0 0 1 1.869-8.499c10.486 2.32 22.093 3.988 34.498 4.994c7.084 9.967 14.501 19.128 21.976 27.15a134.668 134.668 0 0 1-4.877 4.492c-9.933 8.682-19.886 14.842-28.658 17.94ZM50.35 144.747c-12.483-4.267-22.792-9.812-29.858-15.863c-6.35-5.437-9.555-10.836-9.555-15.216c0-9.322 13.897-21.212 37.076-29.293c2.813-.98 5.757-1.905 8.812-2.773c3.204 10.42 7.406 21.315 12.477 32.332c-5.137 11.18-9.399 22.249-12.634 32.792a134.718 134.718 0 0 1-6.318-1.979Zm12.378-84.26c-4.811-24.587-1.616-43.134 6.425-47.789c8.564-4.958 27.502 2.111 47.463 19.835a144.318 144.318 0 0 1 3.841 3.545c-7.438 7.987-14.787 17.08-21.808 26.988c-12.04 1.116-23.565 2.908-34.161 5.309a160.342 160.342 0 0 1-1.76-7.887Zm110.427 27.268a347.8 347.8 0 0 0-7.785-12.803c8.168 1.033 15.994 2.404 23.343 4.08c-2.206 7.072-4.956 14.465-8.193 22.045a381.151 381.151 0 0 0-7.365-13.322Zm-45.032-43.861c5.044 5.465 10.096 11.566 15.065 18.186a322.04 322.04 0 0 0-30.257-.006c4.974-6.559 10.069-12.652 15.192-18.18ZM82.802 87.83a323.167 323.167 0 0 0-7.227 13.238c-3.184-7.553-5.909-14.98-8.134-22.152c7.304-1.634 15.093-2.97 23.209-3.984a321.524 321.524 0 0 0-7.848 12.897Zm8.081 65.352c-8.385-.936-16.291-2.203-23.593-3.793c2.26-7.3 5.045-14.885 8.298-22.6a321.187 321.187 0 0 0 7.257 13.246c2.594 4.48 5.28 8.868 8.038 13.147Zm37.542 31.03c-5.184-5.592-10.354-11.779-15.403-18.433c4.902.192 9.899.29 14.978.29c5.218 0 10.376-.117 15.453-.343c-4.985 6.774-10.018 12.97-15.028 18.486Zm52.198-57.817c3.422 7.8 6.306 15.345 8.596 22.52c-7.422 1.694-15.436 3.058-23.88 4.071a382.417 382.417 0 0 0 7.859-13.026a347.403 347.403 0 0 0 7.425-13.565Zm-16.898 8.101a358.557 358.557 0 0 1-12.281 19.815a329.4 329.4 0 0 1-23.444.823c-7.967 0-15.716-.248-23.178-.732a310.202 310.202 0 0 1-12.513-19.846h.001a307.41 307.41 0 0 1-10.923-20.627a310.278 310.278 0 0 1 10.89-20.637l-.001.001a307.318 307.318 0 0 1 12.413-19.761c7.613-.576 15.42-.876 23.31-.876H128c7.926 0 15.743.303 23.354.883a329.357 329.357 0 0 1 12.335 19.695a358.489 358.489 0 0 1 11.036 20.54a329.472 329.472 0 0 1-11 20.722Zm22.56-122.124c8.572 4.944 11.906 24.881 6.52 51.026c-.344 1.668-.73 3.367-1.15 5.09c-10.622-2.452-22.155-4.275-34.23-5.408c-7.034-10.017-14.323-19.124-21.64-27.008a160.789 160.789 0 0 1 5.888-5.4c18.9-16.447 36.564-22.941 44.612-18.3ZM128 90.808c12.625 0 22.86 10.235 22.86 22.86s-10.235 22.86-22.86 22.86s-22.86-10.235-22.86-22.86s10.235-22.86 22.86-22.86Z"></path></svg>
+</file>
+
+<file path="src/assets/vite.svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="77" height="47" fill="none" aria-labelledby="vite-logo-title" viewBox="0 0 77 47"><title id="vite-logo-title">Vite</title><style>.parenthesis{fill:#000}@media (prefers-color-scheme:dark){.parenthesis{fill:#fff}}</style><path fill="#9135ff" d="M40.151 45.71c-.663.844-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.493c-.92 0-1.457-1.04-.92-1.788l7.479-10.471c1.07-1.498 0-3.578-1.842-3.578H15.443c-.92 0-1.456-1.04-.92-1.788l9.696-13.576c.213-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.472c-1.07 1.497 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.087.89 1.83L40.153 45.712z"/><mask id="a" width="48" height="47" x="14" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path fill="#000" d="M40.047 45.71c-.663.843-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.389c-.92 0-1.457-1.04-.92-1.788l7.479-10.472c1.07-1.497 0-3.578-1.842-3.578H15.34c-.92 0-1.456-1.04-.92-1.788l9.696-13.575c.213-.297.556-.474.92-.474H53.93c.92 0 1.456 1.04.92 1.788L47.37 13.03c-1.07 1.498 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.088.89 1.831L40.049 45.712z"/></mask><g mask="url(#a)"><g filter="url(#b)"><ellipse cx="5.508" cy="14.704" fill="#eee6ff" rx="5.508" ry="14.704" transform="rotate(269.814 20.96 11.29)scale(-1 1)"/></g><g filter="url(#c)"><ellipse cx="10.399" cy="29.851" fill="#eee6ff" rx="10.399" ry="29.851" transform="rotate(89.814 -16.902 -8.275)scale(1 -1)"/></g><g filter="url(#d)"><ellipse cx="5.508" cy="30.487" fill="#8900ff" rx="5.508" ry="30.487" transform="rotate(89.814 -19.197 -7.127)scale(1 -1)"/></g><g filter="url(#e)"><ellipse cx="5.508" cy="30.599" fill="#8900ff" rx="5.508" ry="30.599" transform="rotate(89.814 -25.928 4.177)scale(1 -1)"/></g><g filter="url(#f)"><ellipse cx="5.508" cy="30.599" fill="#8900ff" rx="5.508" ry="30.599" transform="rotate(89.814 -25.738 5.52)scale(1 -1)"/></g><g filter="url(#g)"><ellipse cx="14.072" cy="22.078" fill="#eee6ff" rx="14.072" ry="22.078" transform="rotate(93.35 31.245 55.578)scale(-1 1)"/></g><g filter="url(#h)"><ellipse cx="3.47" cy="21.501" fill="#8900ff" rx="3.47" ry="21.501" transform="rotate(89.009 35.419 55.202)scale(-1 1)"/></g><g filter="url(#i)"><ellipse cx="3.47" cy="21.501" fill="#8900ff" rx="3.47" ry="21.501" transform="rotate(89.009 35.419 55.202)scale(-1 1)"/></g><g filter="url(#j)"><ellipse cx="14.592" cy="9.743" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(39.51 14.592 9.743)"/></g><g filter="url(#k)"><ellipse cx="61.728" cy="-5.321" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 61.728 -5.32)"/></g><g filter="url(#l)"><ellipse cx="55.618" cy="7.104" fill="#00c2ff" rx="5.971" ry="9.665" transform="rotate(37.892 55.618 7.104)"/></g><g filter="url(#m)"><ellipse cx="12.326" cy="39.103" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 12.326 39.103)"/></g><g filter="url(#n)"><ellipse cx="12.326" cy="39.103" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 12.326 39.103)"/></g><g filter="url(#o)"><ellipse cx="49.857" cy="30.678" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 49.857 30.678)"/></g><g filter="url(#p)"><ellipse cx="52.623" cy="33.171" fill="#00c2ff" rx="5.971" ry="15.297" transform="rotate(37.892 52.623 33.17)"/></g></g><path d="M6.919 0c-9.198 13.166-9.252 33.575 0 46.789h6.215c-9.25-13.214-9.196-33.623 0-46.789zm62.424 0h-6.215c9.198 13.166 9.252 33.575 0 46.789h6.215c9.25-13.214 9.196-33.623 0-46.789" class="parenthesis"/><defs><filter id="b" width="60.045" height="41.654" x="-5.564" y="16.92" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="c" width="90.34" height="51.437" x="-40.407" y="-6.762" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="d" width="79.355" height="29.4" x="-35.435" y="2.801" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="e" width="79.579" height="29.4" x="-30.84" y="20.8" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="f" width="79.579" height="29.4" x="-29.307" y="21.949" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="g" width="74.749" height="58.852" x="29.961" y="-17.13" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="h" width="61.377" height="25.362" x="37.754" y="3.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="i" width="61.377" height="25.362" x="37.754" y="3.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="j" width="56.045" height="63.649" x="-13.43" y="-22.082" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="k" width="54.814" height="64.646" x="34.321" y="-37.644" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="l" width="33.541" height="35.313" x="38.847" y="-10.552" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="m" width="54.814" height="64.646" x="-15.081" y="6.78" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="n" width="54.814" height="64.646" x="-15.081" y="6.78" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="o" width="54.814" height="64.646" x="22.45" y="-1.645" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="p" width="39.409" height="43.623" x="32.919" y="11.36" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter></defs></svg>
+</file>
+
+<file path="src/components/Camera.css">
+.monitor{
+
+    min-height:100vh;
+
+    background:#111;
+
+    color:white;
+
+    padding:30px;
+
+    text-align:center;
+
+}
+
+
+.camera-section video{
+
+    width:70%;
+
+    max-width:900px;
+
+    border-radius:15px;
+
+    border:3px solid #555;
+
+}
+
+
+
+.status{
+
+    margin:20px auto;
+
+    padding:20px;
+
+    background:#163d20;
+
+    width:70%;
+
+    border-radius:15px;
+
+}
+
+
+
+.status.danger{
+
+    background:#8b0000;
+
+    animation:pulse 1s infinite;
+
+}
+
+
+
+.metrics{
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:20px;
+
+}
+
+
+
+.metrics div{
+
+    background:#222;
+
+    padding:20px;
+
+    border-radius:10px;
+
+}
+
+
+
+.metrics b{
+
+    display:block;
+
+    font-size:25px;
+
+}
+
+
+
+@keyframes pulse{
+
+    50%{
+
+        opacity:.5;
+
+    }
+
+}
+</file>
+
+<file path="src/components/Camera.jsx">
+import React, { 
+    useEffect, 
+    useRef, 
+    useState 
+} from "react";
+
+
+function Camera() {
+
+
+    const videoRef = useRef(null);
+
+    const canvasRef = useRef(null);
+
+    const socketRef = useRef(null);
+
+
+    const [result, setResult] = useState({
+
+        status: "NORMAL",
+
+        reason: "Waiting for detection...",
+
+        ear: 0,
+
+        mar: 0,
+
+        perclos: 0,
+
+        alarm: false
+
+    });
+
+
+    const [cameraStatus, setCameraStatus] = useState(
+        "Starting Camera..."
+    );
+
+
+
+    /*
+        Browser Alarm
+    */
+    function playAlarm(){
+
+
+        const audio = new Audio(
+            "/alarm.mp3"
+        );
+
+
+        audio.play()
+        .catch(
+            err => console.log(err)
+        );
+
+    }
+
+
+
+
+    /*
+        Connect WebSocket
+    */
+    useEffect(()=>{
+
+
+        const ws = new WebSocket(
+
+            "wss://18.61.2.110/ws/drowsiness"
+
+        );
+
+
+        socketRef.current = ws;
+
+
+
+        ws.onopen = ()=>{
+
+
+            console.log(
+                "WebSocket Connected"
+            );
+
+
+        };
+
+
+
+        ws.onmessage = (event)=>{
+
+
+            try{
+
+
+                const data = JSON.parse(
+                    event.data
+                );
+
+
+                console.log(
+                    "Detection Result:",
+                    data
+                );
+
+
+                setResult(data);
+
+
+
+                if(data.alarm === true)
+                {
+
+                    playAlarm();
+
+                }
+
+
+
+            }
+            catch(error)
+            {
+
+                console.log(
+                    "JSON Error:",
+                    error
+                );
+
+            }
+
+
+        };
+
+
+
+
+        ws.onerror = (error)=>{
+
+
+            console.log(
+                "WebSocket Error",
+                error
+            );
+
+
+        };
+
+
+
+
+        ws.onclose = ()=>{
+
+
+            console.log(
+                "WebSocket Closed"
+            );
+
+
+        };
+
+
+
+        return ()=>{
+
+
+            ws.close();
+
+
+        };
+
+
+
+    },[]);
+
+
+
+
+
+    /*
+        Start Browser Camera
+    */
+    useEffect(()=>{
+
+
+        async function startCamera(){
+
+
+            try{
+
+
+                const stream = 
+                    await navigator.mediaDevices.getUserMedia({
+
+                        video:true,
+
+                        audio:false
+
+                    });
+
+
+
+                videoRef.current.srcObject = stream;
+
+
+
+                setCameraStatus(
+                    "Camera Connected"
+                );
+
+
+
+            }
+            catch(error)
+            {
+
+
+                console.log(
+                    "Camera Error",
+                    error
+                );
+
+
+                setCameraStatus(
+                    "Camera Access Failed"
+                );
+
+
+            }
+
+
+
+        }
+
+
+
+        startCamera();
+
+
+
+    },[]);
+
+
+
+
+
+    /*
+        Capture frames and send
+    */
+    useEffect(()=>{
+
+
+        const interval = setInterval(()=>{
+
+
+            if(
+
+                videoRef.current &&
+                canvasRef.current &&
+                socketRef.current &&
+                socketRef.current.readyState === WebSocket.OPEN
+
+            )
+            {
+
+
+                const video =
+                    videoRef.current;
+
+
+                const canvas =
+                    canvasRef.current;
+
+
+
+                canvas.width =
+                    video.videoWidth;
+
+
+
+                canvas.height =
+                    video.videoHeight;
+
+
+
+
+                const ctx =
+                    canvas.getContext("2d");
+
+
+
+                ctx.drawImage(
+
+                    video,
+
+                    0,
+
+                    0,
+
+                    canvas.width,
+
+                    canvas.height
+
+                );
+
+
+
+
+                canvas.toBlob(
+
+                    blob=>{
+
+
+                        if(blob)
+                        {
+
+
+                            socketRef.current.send(
+                                blob
+                            );
+
+
+                        }
+
+
+                    },
+
+
+                    "image/jpeg",
+
+                    0.7
+
+                );
+
+
+
+            }
+
+
+
+        },100);
+
+
+
+        return ()=>{
+
+
+            clearInterval(interval);
+
+
+        };
+
+
+
+    },[]);
+
+
+
+
+
+
+    return (
+
+        <div
+            style={{
+                background:"#111",
+                minHeight:"100vh",
+                color:"white",
+                padding:"20px",
+                textAlign:"center"
+            }}
+        >
+
+
+
+            <h1>
+                AI Drowsiness Camera Test
+            </h1>
+
+
+
+            <video
+
+                ref={videoRef}
+
+                autoPlay
+
+                playsInline
+
+                style={{
+
+                    width:"80%",
+
+                    maxWidth:"900px",
+
+                    borderRadius:"15px"
+
+                }}
+
+            />
+
+
+
+            <canvas
+
+                ref={canvasRef}
+
+                style={{
+                    display:"none"
+                }}
+
+            />
+
+
+
+
+
+            <h3>
+
+                {cameraStatus}
+
+            </h3>
+
+
+
+
+
+            <div
+
+                style={{
+
+                    background:
+
+                    result.status === "HIGH RISK"
+
+                    ? "red"
+
+                    :
+
+                    result.status === "WARNING"
+
+                    ? "orange"
+
+                    :
+
+                    "green",
+
+
+                    padding:"20px",
+
+                    borderRadius:"15px",
+
+                    width:"70%",
+
+                    margin:"20px auto"
+
+                }}
+
+            >
+
+
+                <h2>
+
+                    {result.status}
+
+                </h2>
+
+
+
+                <p>
+
+                    {result.reason}
+
+                </p>
+
+
+            </div>
+
+
+
+
+
+            <div
+
+                style={{
+
+                    display:"flex",
+
+                    justifyContent:"center",
+
+                    gap:"20px"
+
+                }}
+
+            >
+
+
+                <div className="card">
+
+                    EAR
+
+                    <h2>
+
+                        {result.ear}
+
+                    </h2>
+
+                </div>
+
+
+
+                <div className="card">
+
+                    MAR
+
+                    <h2>
+
+                        {result.mar}
+
+                    </h2>
+
+                </div>
+
+
+
+                <div className="card">
+
+                    PERCLOS
+
+                    <h2>
+
+                        {result.perclos} %
+
+                    </h2>
+
+                </div>
+
+
+
+            </div>
+
+
+
+        </div>
+
+    );
+
+
+}
+
+
+
+export default Camera;
+</file>
+
+<file path="src/App.css">
+.counter {
+  font-size: 16px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+  margin-bottom: 24px;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.hero {
+  position: relative;
+
+  .base,
+  .framework,
+  .vite {
+    inset-inline: 0;
+    margin: 0 auto;
+  }
+
+  .base {
+    width: 170px;
+    position: relative;
+    z-index: 0;
+  }
+
+  .framework,
+  .vite {
+    position: absolute;
+  }
+
+  .framework {
+    z-index: 1;
+    top: 34px;
+    height: 28px;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
+      scale(1.4);
+  }
+
+  .vite {
+    z-index: 0;
+    top: 107px;
+    height: 26px;
+    width: auto;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
+      scale(0.8);
+  }
+}
+
+#center {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  place-content: center;
+  place-items: center;
+  flex-grow: 1;
+
+  @media (max-width: 1024px) {
+    padding: 32px 20px 24px;
+    gap: 18px;
+  }
+}
+
+#next-steps {
+  display: flex;
+  border-top: 1px solid var(--border);
+  text-align: left;
+
+  & > div {
+    flex: 1 1 0;
+    padding: 32px;
+    @media (max-width: 1024px) {
+      padding: 24px 20px;
+    }
+  }
+
+  .icon {
+    margin-bottom: 16px;
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (max-width: 1024px) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+#docs {
+  border-right: 1px solid var(--border);
+
+  @media (max-width: 1024px) {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+#next-steps ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  margin: 32px 0 0;
+
+  .logo {
+    height: 18px;
+  }
+
+  a {
+    color: var(--text-h);
+    font-size: 16px;
+    border-radius: 6px;
+    background: var(--social-bg);
+    display: flex;
+    padding: 6px 12px;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: box-shadow 0.3s;
+
+    &:hover {
+      box-shadow: var(--shadow);
+    }
+    .button-icon {
+      height: 18px;
+      width: 18px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    li {
+      flex: 1 1 calc(50% - 8px);
+    }
+
+    a {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+  }
+}
+
+#spacer {
+  height: 88px;
+  border-top: 1px solid var(--border);
+  @media (max-width: 1024px) {
+    height: 48px;
+  }
+}
+
+.ticks {
+  position: relative;
+  width: 100%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -4.5px;
+    border: 5px solid transparent;
+  }
+
+  &::before {
+    left: 0;
+    border-left-color: var(--border);
+  }
+  &::after {
+    right: 0;
+    border-right-color: var(--border);
+  }
+}
+</file>
+
+<file path="src/App.jsx">
+import Dashboard from "./Dashboard.jsx";
+
+function App() {
+  return <Dashboard />;
+}
+
+export default App;
+</file>
+
+<file path="src/Dashboard.jsx">
+import { useEffect, useRef, useState } from "react";
+
+/* =================================================================
+   CONFIG: adjust these to match your backend
+================================================================= */
+const WS_URL =
+  //import.meta.env.VITE_WS_URL || "wss://18.61.2.110/ws/drowsiness";
+  import.meta.env.VITE_WS_URL || "ws://localhost:8001";
+const FRAME_INTERVAL_MS = 100; // how often a frame is sent (100 ms = 10 fps)
+const SEND_WIDTH = 640; // frames are downscaled to this width before sending
+const JPEG_QUALITY = 0.7;
+const MAX_BUFFERED_BYTES = 1_000_000; // skip frames if the socket is backed up
+
+// Used only for the derived cards and the progress bars
+const EAR_CLOSED = 0.21; // EAR below this = eyes closed (no longer used)
+const YAWN_MAR = 0.6; // MAR above this = yawn (no longer used)
+const LATERAL_WARN = 20; // lateral shift above this = "Drifting"
+
+// Browser alarm sound (plays while the backend sends alarm: true)
+const ALARM_TONE_HZ = 1000; // pitch of each beep
+const ALARM_VOLUME = 0.15; // 0 to 1
+const ALARM_BEEP_MS = 200; // length of each beep
+const ALARM_PERIOD_MS = 400; // one beep every 400 ms
+const ALARM_HOLD_MS = 1500; // keeps sounding this long after the last alarm: true
+
+// Face mesh style: "dots" (all 468 points), "contours" (connected outlines)
+// or "both". Change this one value to switch.
+const MESH_STYLE = "dots";
+const MESH_POINT_RADIUS = 1.5;
+
+// Face mesh colours by status, and the contour outlines (MediaPipe landmark indices)
+const MESH_COLORS = {
+  ok: "#00ff00",
+  idle: "#00ff00",
+  warn: "#f0b04a",
+  danger: "#ef5350",
+};
+
+const MESH_CONTOURS = [
+  // Face oval
+  {
+    close: true,
+    idx: [
+      10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365,
+      379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93,
+      234, 127, 162, 21, 54, 103, 67, 109,
+    ],
+  },
+  // Eyebrows
+  { close: true, idx: [70, 63, 105, 66, 107, 55, 65, 52, 53, 46] },
+  { close: true, idx: [300, 293, 334, 296, 336, 285, 295, 282, 283, 276] },
+  // Eyes
+  {
+    close: true,
+    idx: [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246],
+  },
+  {
+    close: true,
+    idx: [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466],
+  },
+  // Lips (outer and inner)
+  {
+    close: true,
+    idx: [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185],
+  },
+  {
+    close: true,
+    idx: [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308, 415, 310, 311, 312, 13, 82, 81, 80, 191],
+  },
+  // Nose bridge and base
+  { close: false, idx: [168, 6, 197, 195, 5, 4, 1] },
+  { close: false, idx: [98, 97, 2, 326, 327] },
+];
+
+// Value that fills each progress bar to 100 %
+const BAR_MAX = {
+  ear: 0.4,
+  mar: 1,
+  lateral: 50,
+  blink: 40,
+  perclos: 100,
+  closure: 3,
+  yawns: 5,
+};
+
+const IDLE_DATA = {
+  status: "OFFLINE",
+  reason: "System Standby",
+  ear: 0,
+  mar: 0,
+  perclos: 0,
+  alarm: false,
+  blink_rate: 0,
+  lateral_shift: 0,
+  eye_closure: 0,
+  yawns: 0,
+  face_landmarks: [],
+};
+
+const CONNECTION_LABEL = {
+  connecting: "CONNECTING",
+  connected: "ACTIVE",
+  reconnecting: "SERVER OFFLINE",
+};
+
+const CAMERA_MESSAGE = {
+  off: "Camera is off. Press Start monitoring to turn it on.",
+  starting: "Turning on the camera…",
+  blocked:
+    "Camera access is blocked. Allow the camera for this site, then press Start monitoring again.",
+  error:
+    "No camera was found, or another app is using it. Connect a camera and press Start monitoring again.",
+  unsupported:
+    "This browser can't open the camera here. Open the dashboard over HTTPS.",
+};
+
+/* =================================================================
+   Helpers
+================================================================= */
+function toneFor(status, alarm) {
+  if (alarm) return "danger";
+  const s = String(status || "").toUpperCase();
+  if (s === "HIGH RISK") return "danger";
+  if (s === "WARNING") return "warn";
+  if (s === "OFFLINE" || s === "STANDBY" || s === "ANALYSING") return "idle";
+  return "ok";
+}
+
+function fmt(value, digits) {
+  const n = Number(value);
+  if (value === null || value === undefined || !Number.isFinite(n)) return "--";
+  if (digits === undefined) return Number.isInteger(n) ? String(n) : n.toFixed(1);
+  return n.toFixed(digits);
+}
+
+function ratio(value, max) {
+  const n = Math.abs(Number(value));
+  if (!Number.isFinite(n) || !max) return 0;
+  return Math.min(1, n / max);
+}
+
+function readTheme() {
+  try {
+    return localStorage.getItem("das-theme") || "dark";
+  } catch {
+    return "dark";
+  }
+}
+
+const cameraSupported =
+  typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+
+/* =================================================================
+   Dashboard
+================================================================= */
+function Dashboard() {
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null); // hidden: used only to capture frames to send
+  const meshCanvasRef = useRef(null); // visible: face mesh overlay on top of the video
+  const feedRef = useRef(null);
+  const wsRef = useRef(null);
+  const streamRef = useRef(null); // the open webcam stream
+  const audioCtxRef = useRef(null); // browser audio for the alarm
+  const monitoringRef = useRef(false);
+
+  // Trackers for the derived "Eye closure" and "Yawns (60s)" cards
+  const closedSinceRef = useRef(0);
+  const inYawnRef = useRef(false);
+  const yawnTimesRef = useRef([]);
+
+  const [monitoring, setMonitoring] = useState(false);
+  const [connection, setConnection] = useState("connecting");
+  const [camera, setCamera] = useState(cameraSupported ? "off" : "unsupported");
+  const [resolution, setResolution] = useState("--");
+  const [gray, setGray] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [alarmSounding, setAlarmSounding] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [theme, setTheme] = useState(readTheme);
+  const [clock, setClock] = useState(() => new Date());
+  const [data, setData] = useState(IDLE_DATA);
+
+  const alarmOn = monitoring && Boolean(data.alarm);
+
+  /* ---------- Face mesh drawing ---------- */
+  // Uses refs only, so it is safe to call from the WebSocket handler.
+  const clearFaceMesh = () => {
+    const canvas = meshCanvasRef.current;
+    if (!canvas) return;
+    canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  };
+
+  const drawFaceMesh = (landmarks, frameW, frameH, color = MESH_COLORS.ok) => {
+    const canvas = meshCanvasRef.current;
+    if (!canvas) return;
+
+    // Match the canvas to the frame the backend analysed, so the
+    // pixel coordinates line up. CSS then scales it over the video.
+    const w = Number(frameW) || videoRef.current?.videoWidth || 640;
+    const h = Number(frameH) || videoRef.current?.videoHeight || 480;
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (!Array.isArray(landmarks) || landmarks.length === 0) return;
+
+    // ---- Dots: every landmark as a small circle ----
+    if (MESH_STYLE === "dots" || MESH_STYLE === "both") {
+      ctx.fillStyle = color;
+      const r = Math.max(MESH_POINT_RADIUS, w / 640 * MESH_POINT_RADIUS);
+
+      for (const point of landmarks) {
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // ---- Contours: connected outlines ----
+    if (MESH_STYLE === "dots") return;
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.5, w / 640);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    for (const contour of MESH_CONTOURS) {
+      ctx.beginPath();
+      let started = false;
+
+      for (const i of contour.idx) {
+        const p = landmarks[i];
+        if (!p) continue;
+
+        if (!started) {
+          ctx.moveTo(p.x, p.y);
+          started = true;
+        } else {
+          ctx.lineTo(p.x, p.y);
+        }
+      }
+
+      if (started && contour.close) ctx.closePath();
+      ctx.stroke();
+    }
+  };
+
+  /* ---------- Theme ---------- */
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("das-theme", theme);
+    } catch {
+      /* storage unavailable */
+    }
+  }, [theme]);
+
+  /* ---------- Clock ---------- */
+  useEffect(() => {
+    const id = setInterval(() => setClock(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  /* ---------- Fullscreen state ---------- */
+  useEffect(() => {
+    const onChange = () =>
+      setIsFullscreen(document.fullscreenElement === feedRef.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  /* ---------- Release camera and audio when the page closes ---------- */
+  useEffect(() => {
+    return () => {
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+      audioCtxRef.current?.close().catch(() => { });
+      audioCtxRef.current = null;
+    };
+  }, []);
+
+  /* ---------- WebSocket (auto-reconnects) ---------- */
+  useEffect(() => {
+    let disposed = false;
+    let retryTimer = null;
+    let attempt = 0;
+
+    // No longer called: the backend now provides eye_closure and yawns.
+    // Safe to delete this whole function.
+    const deriveExtras = (result) => {
+      return {
+        // If the backend ever sends these fields, its values win
+        eye_closure: result.eye_closure ?? 0,
+        yawns: result.yawns ?? 0,
+      };
+    };
+
+    const connect = () => {
+      const ws = new WebSocket(WS_URL);
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        attempt = 0;
+        setConnection("connected");
+      };
+
+      ws.onmessage = (event) => {
+        if (!monitoringRef.current) return; // ignore late results after stop
+        try {
+          const result = JSON.parse(event.data);
+          console.log("Detection Result:", result); // remove once everything works
+
+          setData((prev) => ({ ...prev, ...result }));
+
+          // Draw the mesh. An empty list (no face) clears the overlay.
+          if (result.face_landmarks) {
+            drawFaceMesh(
+              result.face_landmarks,
+              result.frame_width,
+              result.frame_height,
+              MESH_COLORS[toneFor(result.status, result.alarm)] || MESH_COLORS.ok
+            );
+          }
+        } catch (err) {
+          console.error("Could not read detection result", err);
+        }
+      };
+
+      ws.onerror = (err) => console.error("WebSocket error", err);
+
+      ws.onclose = () => {
+        if (disposed) return;
+        setConnection("reconnecting");
+        const delay = Math.min(1000 * 2 ** attempt, 10000);
+        attempt += 1;
+        retryTimer = setTimeout(connect, delay);
+      };
+    };
+
+    connect();
+
+    return () => {
+      disposed = true;
+      clearTimeout(retryTimer);
+      wsRef.current?.close();
+    };
+  }, []);
+
+  /* ---------- Send frames while monitoring ---------- */
+  useEffect(() => {
+    if (!monitoring) return;
+
+    const timer = setInterval(() => {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      const ws = wsRef.current;
+
+      if (!video || !canvas || !ws || ws.readyState !== WebSocket.OPEN) return;
+      if (!video.videoWidth || !video.videoHeight) return;
+      if (ws.bufferedAmount > MAX_BUFFERED_BYTES) return;
+
+      const scale = Math.min(1, SEND_WIDTH / video.videoWidth);
+      const sendW = Math.round(video.videoWidth * scale);
+      const sendH = Math.round(video.videoHeight * scale);
+      if (canvas.width !== sendW) canvas.width = sendW;
+      if (canvas.height !== sendH) canvas.height = sendH;
+
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob(
+        (blob) => {
+          if (blob && monitoringRef.current && ws.readyState === WebSocket.OPEN) {
+            ws.send(blob);
+          }
+        },
+        "image/jpeg",
+        JPEG_QUALITY
+      );
+    }, FRAME_INTERVAL_MS);
+
+    return () => clearInterval(timer);
+  }, [monitoring]);
+
+  /* ---------- Alarm: hold briefly so it doesn't stutter ---------- */
+  useEffect(() => {
+    if (alarmOn) {
+      setAlarmSounding(true);
+      return;
+    }
+    if (!monitoring) {
+      setAlarmSounding(false);
+      return;
+    }
+    const id = setTimeout(() => setAlarmSounding(false), ALARM_HOLD_MS);
+    return () => clearTimeout(id);
+  }, [alarmOn, monitoring]);
+
+  /* ---------- Alarm: pulsing beep while sounding ---------- */
+  useEffect(() => {
+    const ctx = audioCtxRef.current;
+    if (!alarmSounding || muted || !ctx) return;
+    if (ctx.state === "suspended") ctx.resume().catch(() => { });
+
+    const beep = () => {
+      const t = ctx.currentTime;
+      const end = t + ALARM_BEEP_MS / 1000;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.value = ALARM_TONE_HZ;
+      // Short fade in and out so each beep doesn't click
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(ALARM_VOLUME, t + 0.01);
+      gain.gain.setValueAtTime(ALARM_VOLUME, end - 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(end + 0.01);
+    };
+
+    beep();
+    const id = setInterval(beep, ALARM_PERIOD_MS);
+    return () => clearInterval(id);
+  }, [alarmSounding, muted]);
+
+  /* ---------- Camera on / off ---------- */
+  const startCamera = async () => {
+    if (!cameraSupported) return false;
+    if (streamRef.current) return true;
+
+    setCamera("starting");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false,
+      });
+
+      // Terminate was pressed while the camera was starting
+      if (!monitoringRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return false;
+      }
+
+      streamRef.current = stream;
+      if (videoRef.current) videoRef.current.srcObject = stream;
+      setCamera("ready");
+      return true;
+    } catch (err) {
+      console.error("Camera error", err);
+      setCamera(err?.name === "NotAllowedError" ? "blocked" : "error");
+      return false;
+    }
+  };
+
+  // Stopping every track releases the webcam and turns its light off
+  const stopCamera = () => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setResolution("--");
+    setCamera(cameraSupported ? "off" : "unsupported");
+  };
+
+  /* ---------- Audio unlock (must run inside a click) ---------- */
+  const unlockAudio = () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtxRef.current) audioCtxRef.current = new AC();
+    if (audioCtxRef.current.state === "suspended") {
+      audioCtxRef.current.resume().catch(() => { });
+    }
+  };
+
+  /* ---------- Actions ---------- */
+  const resetTrackers = () => {
+    closedSinceRef.current = 0;
+    inYawnRef.current = false;
+    yawnTimesRef.current = [];
+  };
+
+  const startMonitoring = async () => {
+    unlockAudio(); // first, while still inside the click
+    resetTrackers();
+    clearFaceMesh();
+    monitoringRef.current = true;
+    setMonitoring(true);
+    setData({ ...IDLE_DATA, status: "ANALYSING", reason: "Turning on camera" });
+
+    const ok = await startCamera();
+    if (!monitoringRef.current) return; // Terminate was pressed meanwhile
+
+    if (!ok) {
+      monitoringRef.current = false;
+      setMonitoring(false);
+      setData({ ...IDLE_DATA, reason: "Camera unavailable" });
+      return;
+    }
+
+    setData((prev) =>
+      prev.status === "ANALYSING" ? { ...prev, reason: "Waiting for first result" } : prev
+    );
+  };
+
+  const stopMonitoring = () => {
+    monitoringRef.current = false;
+    resetTrackers();
+    setMonitoring(false);
+    setAlarmSounding(false);
+    stopCamera();
+    clearFaceMesh();
+    setData({ ...IDLE_DATA, reason: "Monitoring stopped" });
+  };
+
+  const toggleMute = () => {
+    unlockAudio();
+    setMuted((m) => !m);
+  };
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else feedRef.current?.requestFullscreen?.();
+  };
+
+  /* ---------- Derived ---------- */
+  const alarmActive = monitoring && alarmSounding;
+  const tone = toneFor(data.status, alarmOn);
+  const stable = Math.abs(Number(data.lateral_shift) || 0) <= LATERAL_WARN;
+  const clockText = clock.toLocaleTimeString("en-GB", { hour12: false });
+
+  return (
+    <div className="app">
+      {/* ======================= HEADER ======================= */}
+      <header className="topbar panel">
+        <div className="brand">
+          <div className="logo" aria-hidden="true">
+            <span className="logo-ring">
+              <span className="logo-core" />
+            </span>
+          </div>
+          <div className="brand-text">
+            <h1>AI Accident Prevention System</h1>
+            <p>
+              v2.4.1 <span className="sep">•</span> DAS MODULE
+            </p>
+          </div>
+        </div>
+
+        <div className="topbar-right">
+          <div className="pill clock">
+            <ClockIcon />
+            {clockText}
+          </div>
+
+          <div className="theme-switch" role="group" aria-label="Theme">
+            {[
+              ["light", SunIcon, "Light theme"],
+              ["dark", MoonIcon, "Dark theme"],
+              ["system", MonitorIcon, "Match system theme"],
+            ].map(([value, Icon, label]) => (
+              <button
+                key={value}
+                type="button"
+                className={theme === value ? "is-on" : ""}
+                aria-pressed={theme === value}
+                aria-label={label}
+                title={label}
+                onClick={() => setTheme(value)}
+              >
+                <Icon />
+              </button>
+            ))}
+          </div>
+
+          <div className={`pill conn conn--${connection}`} role="status">
+            <span className="dot" />
+            {CONNECTION_LABEL[connection]}
+          </div>
+        </div>
+      </header>
+
+      <main className="layout">
+        {/* ======================= LEFT ======================= */}
+        <div className="left">
+          <section className="panel camera-panel">
+            <div className="panel-title">
+              <h2>Drowsiness Detection</h2>
+              <span className={`live${monitoring ? " is-live" : ""}`}>
+                <span className="dot" />
+                {monitoring ? "LIVE" : camera === "ready" ? "PREVIEW" : "CAMERA OFF"}
+              </span>
+            </div>
+
+            <div
+              ref={feedRef}
+              className={`feed${alarmActive ? " is-alarm" : ""}${gray ? " is-gray" : ""}`}
+            >
+              <video
+                ref={videoRef}
+                autoPlay
+                muted
+                playsInline
+                onLoadedMetadata={(e) =>
+                  setResolution(`${e.currentTarget.videoHeight}P`)
+                }
+              />
+
+              {/* Hidden: used only to capture frames that are sent to the backend */}
+              <canvas ref={canvasRef} hidden />
+
+              {/* Visible: face mesh drawn on top of the video */}
+              <canvas ref={meshCanvasRef} className="mesh-canvas" />
+
+              <div className="feed-chips">
+                <span className="chip">DRIVER CAMERA FEED</span>
+                <span className="chip">
+                  CAM-01 <span className="sep">•</span>{" "}
+                  {camera === "ready" ? resolution : "OFF"}
+                </span>
+              </div>
+
+              <div className="feed-actions">
+                <button
+                  type="button"
+                  className={`feed-btn${muted ? " is-muted" : ""}`}
+                  onClick={toggleMute}
+                  aria-pressed={muted}
+                  aria-label={muted ? "Unmute alarm sound" : "Mute alarm sound"}
+                  title={muted ? "Unmute alarm sound" : "Mute alarm sound"}
+                >
+                  {muted ? <SoundOffIcon /> : <SoundOnIcon />}
+                </button>
+                <button
+                  type="button"
+                  className="feed-btn"
+                  onClick={toggleFullscreen}
+                  aria-label={isFullscreen ? "Exit full screen" : "Full screen"}
+                  title={isFullscreen ? "Exit full screen" : "Full screen"}
+                >
+                  {isFullscreen ? <MinimizeIcon /> : <MaximizeIcon />}
+                </button>
+              </div>
+
+              {camera !== "ready" && (
+                <div className="feed-message">
+                  <CameraOffIcon />
+                  <p>{CAMERA_MESSAGE[camera]}</p>
+                </div>
+              )}
+
+              {alarmActive && (
+                <div className="alarm-banner" role="alert">
+                  DROWSINESS ALERT <span className="sep">•</span> DRIVER ATTENTION NEEDED
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="panel control-bar">
+            <div className="ctl">
+              <span className="eyebrow">Driver condition</span>
+              <strong className={`ctl-value ctl-condition tone-${tone}`}>
+                <span className="dot" />
+                {data.status}
+              </strong>
+            </div>
+
+            <div className="ctl ctl--grow">
+              <span className="eyebrow">Diagnostic result</span>
+              <strong className={`ctl-value ctl-reason tone-${tone}`} title={data.reason}>
+                <span className="dot" />
+                <span className="ellipsis">{data.reason}</span>
+              </strong>
+            </div>
+
+            <div className="seg" role="group" aria-label="Camera colour">
+              <button
+                type="button"
+                className={!gray ? "is-on" : ""}
+                aria-pressed={!gray}
+                onClick={() => setGray(false)}
+              >
+                RGB
+              </button>
+              <button
+                type="button"
+                className={gray ? "is-on" : ""}
+                aria-pressed={gray}
+                onClick={() => setGray(true)}
+              >
+                GRAY
+              </button>
+            </div>
+
+            {monitoring ? (
+              <button type="button" className="cta cta--stop" onClick={stopMonitoring}>
+                <StopIcon />
+                Terminate monitoring
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="cta cta--start"
+                onClick={startMonitoring}
+                disabled={camera === "unsupported"}
+              >
+                <PlayIcon />
+                Start monitoring
+              </button>
+            )}
+          </section>
+        </div>
+
+        {/* ======================= RIGHT ======================= */}
+        <aside className="telemetry" aria-label="Driver telemetry">
+          <TelemetryCard
+            title="Eye Tracking"
+            icon={<EyeIcon />}
+            label="Eye aspect ratio"
+            value={fmt(data.ear, 3)}
+            fill={ratio(data.ear, BAR_MAX.ear)}
+          />
+
+          <TelemetryCard
+            title="Mouth Tracking"
+            icon={<MouthIcon />}
+            label="Mouth aspect ratio"
+            value={fmt(data.mar, 3)}
+            fill={ratio(data.mar, BAR_MAX.mar)}
+          />
+
+          <div className="card card--stability">
+            <div className="stab-head">
+              <span className="icon-box" aria-hidden="true">
+                <UserIcon />
+              </span>
+              <div className="stab-text">
+                <span className="eyebrow">Stability feedback</span>
+                <strong className={`stab-state tone-${stable ? "ok" : "warn"}`}>
+                  {stable ? "Normal" : "Drifting"}
+                </strong>
+              </div>
+            </div>
+            <div className="card-foot">
+              <div className="measure">
+                <span className="measure-label">Lateral shift</span>
+                <span className="measure-value is-light">{fmt(data.lateral_shift, 3)}</span>
+              </div>
+              <Bar fill={ratio(data.lateral_shift, BAR_MAX.lateral)} />
+            </div>
+          </div>
+
+          <div className="stat-row">
+            <StatCard
+              title="Blink rate"
+              unit="/MIN"
+              value={fmt(data.blink_rate)}
+              fill={ratio(data.blink_rate, BAR_MAX.blink)}
+            />
+            <StatCard
+              title="PERCLOS"
+              unit="% CLOSURE"
+              value={`${fmt(data.perclos, 1)}%`}
+              fill={ratio(data.perclos, BAR_MAX.perclos)}
+            />
+          </div>
+
+          <div className="stat-row">
+            <StatCard
+              title="Eye closure"
+              unit="SECONDS"
+              value={`${fmt(data.eye_closure, 1)}s`}
+              fill={ratio(data.eye_closure, BAR_MAX.closure)}
+            />
+            <StatCard
+              title="Yawns (60s)"
+              unit="COUNT"
+              value={fmt(data.yawns)}
+              fill={ratio(data.yawns, BAR_MAX.yawns)}
+            />
+          </div>
+        </aside>
+      </main>
+    </div>
+  );
+}
+
+/* =================================================================
+   Cards
+================================================================= */
+function TelemetryCard({ title, icon, label, value, fill }) {
+  return (
+    <div className="card">
+      <div className="card-head">
+        <div>
+          <span className="eyebrow">Telemetry</span>
+          <h3 className="card-title">{title}</h3>
+        </div>
+        <span className="icon-box" aria-hidden="true">
+          {icon}
+        </span>
+      </div>
+      <div className="card-foot">
+        <div className="measure">
+          <span className="measure-label">{label}</span>
+          <span className="measure-value">{value}</span>
+        </div>
+        <Bar fill={fill} />
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ title, unit, value, fill }) {
+  return (
+    <div className="card card--stat">
+      <span className="eyebrow">{title}</span>
+      <div className="card-foot">
+        <div className="measure">
+          <span className="measure-label is-upright">{unit}</span>
+          <span className="measure-value is-light is-upright">{value}</span>
+        </div>
+        <Bar fill={fill} />
+      </div>
+    </div>
+  );
+}
+
+function Bar({ fill }) {
+  return (
+    <div className="bar" aria-hidden="true">
+      <span style={{ width: `${Math.round((fill || 0) * 100)}%` }} />
+    </div>
+  );
+}
+
+/* =================================================================
+   Icons
+================================================================= */
+function Svg({ children, size = 18 }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
+const ClockIcon = () => (
+  <Svg size={16}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Svg>
+);
+
+const SunIcon = () => (
+  <Svg size={16}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </Svg>
+);
+
+const MoonIcon = () => (
+  <Svg size={16}>
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+  </Svg>
+);
+
+const MonitorIcon = () => (
+  <Svg size={16}>
+    <rect x="3" y="4" width="18" height="12" rx="2" />
+    <path d="M8 20h8M12 16v4" />
+  </Svg>
+);
+
+const EyeIcon = () => (
+  <Svg>
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </Svg>
+);
+
+const MouthIcon = () => (
+  <Svg>
+    <path d="M4 10c2.5 1.5 5.2 2.2 8 2.2s5.5-.7 8-2.2" />
+    <path d="M5 11c1.2 4 3.8 6 7 6s5.8-2 7-6" />
+  </Svg>
+);
+
+const UserIcon = () => (
+  <Svg>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="10" r="3" />
+    <path d="M6.5 18.2c1.3-2 3.2-3 5.5-3s4.2 1 5.5 3" />
+  </Svg>
+);
+
+const MaximizeIcon = () => (
+  <Svg>
+    <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" />
+  </Svg>
+);
+
+const MinimizeIcon = () => (
+  <Svg>
+    <path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3" />
+  </Svg>
+);
+
+const SoundOnIcon = () => (
+  <Svg>
+    <path d="M11 5 6 9H3v6h3l5 4z" />
+    <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+  </Svg>
+);
+
+const SoundOffIcon = () => (
+  <Svg>
+    <path d="M11 5 6 9H3v6h3l5 4z" />
+    <path d="m16 9 6 6M22 9l-6 6" />
+  </Svg>
+);
+
+const CameraOffIcon = () => (
+  <Svg size={30}>
+    <path d="M2 2l20 20" />
+    <path d="M9.5 5H14l2 2h3a2 2 0 0 1 2 2v8.5M16.5 19H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1" />
+    <path d="M9.9 10.1a3 3 0 0 0 4 4" />
+  </Svg>
+);
+
+const PlayIcon = () => (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+    <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" />
+  </svg>
+);
+
+const StopIcon = () => (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+    <rect x="5" y="5" width="14" height="14" rx="2" />
+  </svg>
+);
+
+export default Dashboard;
+</file>
+
+<file path="src/index.css">
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600;1,700&display=swap");
+
+/* =================================================================
+   Theme tokens
+   Dark is the default. The header switch sets data-theme on <html>.
+================================================================= */
+:root {
+  --bg: #0a0a0a;
+  --panel: #121212;
+  --panel-2: #181818;
+  --line: #232323;
+  --line-2: #2e2e2e;
+  --text: #f2f2f2;
+  --text-2: #dde1e7;
+  --muted: #8a93a0;
+  --faint: #626a75;
+
+  --accent: #d4914b;
+  --accent-text: #fffaf3;
+  --mint: #8fe3b6;
+  --ok: #5fd08f;
+  --warn: #f0b04a;
+  --danger: #ef5350;
+  --idle: #7c8591;
+  --stop: #b8473f;
+
+  --r-lg: 18px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --gap: clamp(10px, 1.1vw, 18px);
+
+  --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #eef0f3;
+  --panel: #ffffff;
+  --panel-2: #f5f6f8;
+  --line: #e1e4e9;
+  --line-2: #d5d9df;
+  --text: #121417;
+  --text-2: #2a2f36;
+  --muted: #5b6470;
+  --faint: #7d8591;
+  --accent: #c47a2c;
+  --mint: #16935c;
+  --ok: #1f9d55;
+  --warn: #b7791f;
+  --danger: #d33a34;
+  --idle: #7d8591;
+  --stop: #c0413a;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    --bg: #eef0f3;
+    --panel: #ffffff;
+    --panel-2: #f5f6f8;
+    --line: #e1e4e9;
+    --line-2: #d5d9df;
+    --text: #121417;
+    --text-2: #2a2f36;
+    --muted: #5b6470;
+    --faint: #7d8591;
+    --accent: #c47a2c;
+    --mint: #16935c;
+    --ok: #1f9d55;
+    --warn: #b7791f;
+    --danger: #d33a34;
+    --idle: #7d8591;
+    --stop: #c0413a;
+    color-scheme: light;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+button {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sep {
+  opacity: 0.6;
+  margin: 0 0.35em;
+}
+
+/* Shared label style: small spaced-out monospace caps */
+.eyebrow {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+/* =================================================================
+   App shell: exactly one screen tall
+================================================================= */
+.app {
+  height: 100vh;
+  height: 100dvh;
+  max-width: 1800px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--gap);
+  padding: var(--gap) clamp(12px, 2vw, 32px);
+  overflow: hidden;
+}
+
+/* ---------------- Header ---------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+}
+
+.logo-ring {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2.5px solid var(--accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.logo-core {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: clamp(16px, 1.3vw, 19px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand p {
+  margin: 3px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--faint);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.clock {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock svg {
+  color: var(--muted);
+}
+
+.conn {
+  color: var(--ok);
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+}
+
+.conn .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.conn--connecting {
+  color: var(--warn);
+}
+
+.conn--reconnecting {
+  color: var(--danger);
+}
+
+.conn--connecting .dot,
+.conn--reconnecting .dot {
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+.theme-switch {
+  display: inline-flex;
+  gap: 4px;
+  height: 40px;
+  padding: 4px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+}
+
+.theme-switch button {
+  width: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.theme-switch button:hover {
+  color: var(--text);
+}
+
+.theme-switch button.is-on {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* ---------------- Two columns ---------------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 500px);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* =================================================================
+   Camera
+================================================================= */
+.camera-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 4px 0;
+}
+
+.panel-title h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.live .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--idle);
+}
+
+.live.is-live {
+  color: var(--danger);
+}
+
+.live.is-live .dot {
+  background: var(--danger);
+  animation: blink 1.4s ease-in-out infinite;
+}
+
+.feed {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: #050505;
+}
+
+.feed:fullscreen {
+  border-radius: 0;
+}
+
+.feed video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 0.25s ease;
+}
+
+/* Face mesh overlay: same box and same crop as the video */
+.feed .mesh-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* keep identical to .feed video so the mesh stays on the face */
+  pointer-events: none;
+  z-index: 1; /* above the video; below the chips, buttons and alarm banner (z-index 2) */
+}
+
+.feed.is-gray video {
+  filter: grayscale(1) contrast(1.05);
+}
+
+/* Thin frame; pulsing red ring during an alarm */
+.feed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.feed.is-alarm::after {
+  box-shadow:
+    inset 0 0 0 4px #ef5350,
+    inset 0 0 90px rgba(239, 83, 80, 0.35);
+  animation: alarm-pulse 0.9s ease-in-out infinite alternate;
+}
+
+.feed-chips {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 120px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 8px 14px;
+  border-radius: var(--r-sm);
+  background: rgba(12, 12, 12, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+  color: #d9dde3;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.feed-actions {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.feed-btn {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(12, 12, 12, 0.78);
+  backdrop-filter: blur(6px);
+  color: #eceff3;
+  cursor: pointer;
+}
+
+.feed-btn:hover {
+  background: rgba(30, 30, 30, 0.9);
+}
+
+.feed-btn.is-muted {
+  color: #f0b04a;
+  border-color: rgba(240, 176, 74, 0.45);
+}
+
+.feed-message {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  color: #9aa2ad;
+  line-height: 1.5;
+}
+
+.feed-message p {
+  max-width: 42ch;
+  margin: 0;
+}
+
+.alarm-banner {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 18px;
+  z-index: 2;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 11px 18px;
+  border-radius: var(--r-sm);
+  background: #e0443e;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* =================================================================
+   Control bar
+================================================================= */
+.control-bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.4vw, 28px);
+  padding: 16px 18px 16px 24px;
+}
+
+.ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ctl + .ctl {
+  padding-left: clamp(12px, 1.4vw, 28px);
+  border-left: 1px solid var(--line-2);
+}
+
+.ctl--grow {
+  flex: 1;
+}
+
+.ctl-value {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: clamp(17px, 1.45vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.ctl-value .dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.ctl-condition {
+  color: var(--tone);
+}
+
+.ctl-reason {
+  color: var(--text-2);
+  font-size: clamp(15px, 1.25vw, 21px);
+  font-weight: 700;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seg {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+}
+
+.seg button {
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.seg button:hover {
+  color: var(--text);
+}
+
+.seg button.is-on {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: clamp(200px, 17vw, 320px);
+  height: 58px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--r-sm);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.cta:hover {
+  filter: brightness(1.08);
+}
+
+.cta:active {
+  transform: translateY(1px);
+}
+
+.cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+.cta--start {
+  background: var(--accent);
+}
+
+.cta--stop {
+  background: var(--stop);
+}
+
+/* =================================================================
+   Telemetry column: 3 full cards + 2 rows of half cards
+================================================================= */
+.telemetry {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1.12fr)) repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+  padding: clamp(12px, 2vh, 22px) clamp(14px, 1.4vw, 24px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-title {
+  margin: 6px 0 0;
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.icon-box {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--muted);
+}
+
+.card-foot {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.2vh, 12px);
+}
+
+.measure {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.measure-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.measure-value {
+  font-family: var(--mono);
+  font-size: clamp(20px, min(1.8vw, 3.6vh), 28px);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--mint);
+  white-space: nowrap;
+}
+
+.measure-value.is-light {
+  color: var(--text);
+}
+
+.is-upright {
+  font-style: normal;
+}
+
+.card--stat .measure-value {
+  font-size: clamp(18px, min(1.5vw, 3.2vh), 24px);
+}
+
+.bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line-2);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mint);
+  transition: width 0.3s ease;
+}
+
+/* Stability card */
+.stab-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stab-text {
+  min-width: 0;
+}
+
+.stab-state {
+  display: inline-block;
+  margin-top: 5px;
+  padding-bottom: 3px;
+  font-size: clamp(15px, 1.2vw, 18px);
+  font-weight: 800;
+  color: var(--tone);
+  border-bottom: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+}
+
+/* =================================================================
+   Tones (kept last so they win)
+================================================================= */
+.tone-ok {
+  --tone: var(--ok);
+}
+
+.tone-warn {
+  --tone: var(--warn);
+}
+
+.tone-danger {
+  --tone: var(--danger);
+}
+
+.tone-idle {
+  --tone: var(--idle);
+}
+
+/* =================================================================
+   Motion
+================================================================= */
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes alarm-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =================================================================
+   Smaller screens
+================================================================= */
+@media (max-width: 1180px) {
+  .control-bar {
+    flex-wrap: wrap;
+    row-gap: 14px;
+  }
+
+  .ctl--grow {
+    flex: 1 1 200px;
+  }
+
+  .cta {
+    flex: 1 1 220px;
+  }
+}
+
+@media (max-width: 900px) {
+  html,
+  body,
+  #root {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .app {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .feed {
+    flex: none;
+    aspect-ratio: 4 / 3;
+    max-height: 65vh;
+  }
+
+  .telemetry {
+    grid-template-rows: none;
+    grid-auto-rows: minmax(118px, auto);
+  }
+
+  .measure-value {
+    font-size: 26px;
+  }
+
+  .card--stat .measure-value {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar-right {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+  }
+
+  .brand h1 {
+    white-space: normal;
+  }
+
+  .control-bar {
+    padding: 16px;
+  }
+
+  .ctl + .ctl {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .ctl--grow {
+    flex-basis: 100%;
+  }
+
+  .seg {
+    flex: 1;
+  }
+
+  .seg button {
+    flex: 1;
+  }
+
+  .cta {
+    flex-basis: 100%;
+    min-width: 0;
+    letter-spacing: 0.12em;
+  }
+
+  .chip:first-child {
+    display: none;
+  }
+
+  .alarm-banner {
+    letter-spacing: 0.08em;
+    font-size: 11.5px;
+  }
+}
+</file>
+
+<file path="src/main.jsx">
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.jsx";
+
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
+</file>
+
+<file path=".gitignore">
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+</file>
+
+<file path="eslint.config.js">
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{js,jsx}'],
+    extends: [
+      js.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      globals: globals.browser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+  },
+])
+</file>
+
+<file path="index.html">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>frontend</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+</file>
+
+<file path="package.json">
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "eslint": "^10.10.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.6",
+    "globals": "^17.12.0",
+    "vite": "^8.3.0"
+  }
+}
+</file>
+
+<file path="README.md">
+# React + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+</file>
+
+<file path="vite.config.js">
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+})
+</file>
+
+</files>

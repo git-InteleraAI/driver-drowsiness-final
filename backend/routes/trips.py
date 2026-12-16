@@ -7,7 +7,7 @@ from supabase import Client
 import os
 import sys
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-detector_root = os.path.join(project_root, "drowsiness-detector")
+detector_root = os.path.join(project_root, "drowsiness-detector-upd")
 if detector_root not in sys.path:
     sys.path.append(detector_root)
 
@@ -16,6 +16,7 @@ from modules.safety_score_service import SafetyScoreService  # type: ignore
 from database import get_db
 from backend_config import settings
 from routes.passengers import get_current_passenger
+from routes.auth import get_current_driver
 
 router = APIRouter(prefix="/trips", tags=["Passenger Trips & Verification"])
 
@@ -210,7 +211,7 @@ def get_passenger_dashboard(
             .order("started_at", desc=True)\
             .limit(1)\
             .execute()
-    except Exception as e:
+    except Exception as audit_err:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to query driving session: {str(e)}"
@@ -239,11 +240,6 @@ def get_passenger_dashboard(
 
         # Fetch current speed and check thresholds
         speed = int(telemetry.get("speed") or 0)
-        # Pull speed alert threshold from configuration (safely fallback to 80 if setting is missing)
-        threshold = getattr(settings, "SPEED_ALERT_THRESHOLD", 80)
-        if speed > threshold:
-            safety_status = "Overspeed Alert"
-            latest_alert = f"Overspeed Alert: Current speed is {speed} km/h (Limit: {threshold} km/h)."
 
         # Resolve map support and updates
         if telemetry.get("latitude") and telemetry.get("longitude"):
@@ -682,4 +678,108 @@ def get_passenger_reports(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to generate reports: {str(e)}"
+        )
+
+@router.get("/assigned")
+def get_assigned_trip(
+    current_driver: dict = Depends(get_current_driver),
+    db: Client = Depends(get_db)
+):
+    """
+    Get the currently assigned active/pending trip for the authenticated driver.
+    """
+
+    try:
+        driver_id = current_driver["id"]
+
+        # First look for an ACTIVE trip assigned to this driver.
+        trip_res = (
+            db.table("trips")
+            .select("*")
+            .eq("driver_id", driver_id)
+            .eq("trip_status", "ACTIVE")
+            .order("trip_start_time", desc=True)
+            .limit(1)
+            .execute()
+        )
+
+        # If there is no ACTIVE trip, allow a PENDING assignment.
+        if not trip_res.data:
+            trip_res = (
+                db.table("trips")
+                .select("*")
+                .eq("driver_id", driver_id)
+                .eq("trip_status", "PENDING")
+                .order("trip_start_time", desc=True)
+                .limit(1)
+                .execute()
+            )
+
+        if not trip_res.data:
+            return None
+
+        trip = trip_res.data[0]
+
+        return {
+            "id": trip["id"],
+            "vehicle_id": trip["vehicle_id"],
+            "route_name": trip["route_name"],
+            "trip_status": trip["trip_status"],
+            "trip_start_time": trip.get("trip_start_time"),
+            "trip_end_time": trip.get("trip_end_time"),
+            "driver_id": trip.get("driver_id")
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch assigned trip: {str(e)}"
+        )
+
+@router.get("/{trip_id}/passengers")
+def get_trip_passengers(
+    trip_id: str,
+    current_driver: dict = Depends(get_current_driver),
+    db: Client = Depends(get_db)
+):
+    """
+    Return the passenger manifest for the authenticated driver's assigned trip.
+    """
+
+    try:
+        # Verify that this trip belongs to the authenticated driver.
+        trip_res = (
+            db.table("trips")
+            .select("id, driver_id, vehicle_id, route_name, trip_status")
+            .eq("id", trip_id)
+            .eq("driver_id", current_driver["id"])
+            .limit(1)
+            .execute()
+        )
+
+        if not trip_res.data:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Trip not found or not assigned to this driver."
+            )
+
+        passenger_res = (
+            db.table("passenger_trip_details")
+            .select(
+                "id, passenger_name, pnr_number, ticket_number, serial_number"
+            )
+            .eq("trip_id", trip_id)
+            .order("created_at", desc=False)
+            .execute()
+        )
+
+        return passenger_res.data or []
+
+    except HTTPException:
+        raise
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch trip passengers: {str(e)}"
         )

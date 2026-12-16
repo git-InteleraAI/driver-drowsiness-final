@@ -1,0 +1,98 @@
+.monitor{
+
+    min-height:100vh;
+
+    background:#111;
+
+    color:white;
+
+    padding:30px;
+
+    text-align:center;
+
+}
+
+
+.camera-section video{
+
+    width:70%;
+
+    max-width:900px;
+
+    border-radius:15px;
+
+    border:3px solid #555;
+
+}
+
+
+
+.status{
+
+    margin:20px auto;
+
+    padding:20px;
+
+    background:#163d20;
+
+    width:70%;
+
+    border-radius:15px;
+
+}
+
+
+
+.status.danger{
+
+    background:#8b0000;
+
+    animation:pulse 1s infinite;
+
+}
+
+
+
+.metrics{
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:20px;
+
+}
+
+
+
+.metrics div{
+
+    background:#222;
+
+    padding:20px;
+
+    border-radius:10px;
+
+}
+
+
+
+.metrics b{
+
+    display:block;
+
+    font-size:25px;
+
+}
+
+
+
+@keyframes pulse{
+
+    50%{
+
+        opacity:.5;
+
+    }
+
+}
